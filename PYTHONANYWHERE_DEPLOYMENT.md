@@ -1,22 +1,40 @@
-# SmartBook - PythonAnywhere Deployment Guide
+# SmartBook - PythonAnywhere Deploy Yo'li
 
-This guide provides step-by-step instructions to deploy the **SmartBook** project on PythonAnywhere.
+## Loyiha tuzilishi
+```
+SmartBook/
+├── config/          # Django settings, urls
+├── shop/            # Asosiy app (views, models, urls)
+├── templates/       # HTML templatelar
+├── static/          # CSS, JS, rasmlar
+├── media/           # Yuklangan rasmlar
+├── bot.py           # Telegram bot (aiogram)
+├── manage.py
+├── requirements.txt
+└── db.sqlite3       # Ma'lumotlar bazasi
+```
 
 ---
 
-## Step 1: Upload the Project files
-1. Compress your `SmartBook` directory (excluding `.venv`, `.git`, or `db.sqlite3` to keep it lightweight).
-2. Log in to your PythonAnywhere account.
-3. Go to the **Files** tab and upload the ZIP file.
-4. Open a **Bash Console** on PythonAnywhere and unzip it:
-   ```bash
-   unzip SmartBook.zip -d ~/SmartBook
-   ```
+## 1-QADAM: PythonAnywhere hisob yaratish
+1. https://www.pythonanywhere.com/ ga kiring
+2. **Boshqa bepul hisob** yarating (masalan: `SmartBoook`)
+3. Email tasdiqlang
 
 ---
 
-## Step 2: Create a Virtual Environment and Install Dependencies
-In the PythonAnywhere Bash Console, run:
+## 2-QADAM: Loyihani yuklash
+1. Loyihani ZIP ga siqing (`.venv`, `.git`, `db.sqlite3` ni qo'shmang)
+2. PythonAnywhere **Files** tab → **Upload a file** → ZIP ni yuklang
+3. **Bash Console** oching va:
+
+```bash
+unzip SmartBook.zip -d ~/SmartBook
+```
+
+---
+
+## 3-QADAM: Virtual muhit va kutubxonalar
 ```bash
 mkvirtualenv --python=/usr/bin/python3.10 smartbook-env
 pip install -r ~/SmartBook/requirements.txt
@@ -24,77 +42,122 @@ pip install -r ~/SmartBook/requirements.txt
 
 ---
 
-## Step 3: Run Database Migrations
-Create a superuser account for the administration panel and generate the database:
+## 4-QADAM: Ma'lumotlar bazasi
 ```bash
 cd ~/SmartBook
 python manage.py makemigrations shop
 python manage.py migrate
-python manage.py createsuperuser
 ```
-*(Enter your desired admin username, email, and password)*
+
+> **Eslatma:** `db.sqlite3` ni kompyuteringizdan yuklab, PythonAnywhere ga ko'chirishingiz ham mumkin. Shunda barcha mahsulotlar, bannerlar va buyurtmalar saqlanadi.
 
 ---
 
-## Step 4: Configure the Web App
-1. Go to the **Web** tab on the PythonAnywhere Dashboard and click **Add a new web app**.
-2. Select **Manual Configuration** (do NOT choose Django, manual is cleaner and lets you specify the virtualenv path).
-3. Select **Python 3.10** (matching the env version).
-4. Under the **Virtualenv** section, set the path to:
+## 5-QADAM: Web App sozlash
+1. **Web** tab → **Add a new web app**
+2. **Manual Configuration** tanlang (Django emas!)
+3. **Python 3.10** tanlang
+4. **Virtualenv** path:
    ```
-   /home/YOUR_USERNAME/.virtualenvs/smartbook-env
+   /home/SmartBoook/.virtualenvs/smartbook-env
    ```
-5. Under the **Code** section:
-   - Source code path: `/home/YOUR_USERNAME/SmartBook`
-   - Working directory: `/home/YOUR_USERNAME/SmartBook`
-6. Edit the **WSGI configuration file** (click the link under the WSGI section) and replace its contents with the following:
-   ```python
-   import os
-   import sys
+5. **WSGI configuration file** ni oching, ichini tozalab shu kodni yozing:
 
-   # Add project path to PYTHONPATH
-   path = '/home/YOUR_USERNAME/SmartBook'
-   if path not in sys.path:
-       sys.path.append(path)
+```python
+import os
+import sys
 
-   os.environ['DJANGO_SETTINGS_MODULE'] = 'config.settings'
+path = '/home/SmartBoook/SmartBook'
+if path not in sys.path:
+    sys.path.append(path)
 
-   # Setup Django
-   from django.core.wsgi import get_wsgi_application
-   application = get_wsgi_application()
-   ```
-   *(Be sure to replace `YOUR_USERNAME` with your actual PythonAnywhere username!)*
+os.environ['DJANGO_SETTINGS_MODULE'] = 'config.settings'
+
+from django.core.wsgi import get_wsgi_application
+application = get_wsgi_application()
+```
+
+> **Diqqat:** `SmartBoook` o'rniga o'z usernameingizni yozing!
 
 ---
 
-## Step 5: Configure Static and Media Files
-To ensure PythonAnywhere serves CSS, JS, and product image uploads correctly, go to the **Web** tab, scroll to the **Static files** section, and add these mappings:
+## 6-QADAM: Static va Media fayllar
+**Web** tab → **Static files** bo'limiga qo'shing:
 
-| URL | Path |
+| URL mapping | Directory |
 |---|---|
-| `/static/` | `/home/YOUR_USERNAME/SmartBook/staticfiles/` |
-| `/media/` | `/home/YOUR_USERNAME/SmartBook/media/` |
+| `/static/` | `/home/SmartBoook/SmartBook/staticfiles/` |
+| `/media/` | `/home/SmartBoook/SmartBook/media/` |
 
-After configuring this, run static gathering inside the console:
+Keyin console da:
 ```bash
+cd ~/SmartBook
 python manage.py collectstatic --noinput
 ```
 
 ---
 
-## Step 6: Configure Environment Variables
-You can configure your Telegram Bot credentials directly inside `/home/YOUR_USERNAME/SmartBook/config/settings.py` or set them as environment variables in PythonAnywhere's dashboard.
+## 7-QADAM: Django settings sozlash
+`config/settings.py` da `ALLOWED_HOSTS` ni yangilang:
 
-Required variables:
-- `TELEGRAM_BOT_TOKEN`: The token you received from `@BotFather`.
-- `ADMIN_TELEGRAM_ID`: Your personal Telegram ID where new orders should be sent.
+```python
+ALLOWED_HOSTS = ['SmartBoook.pythonanywhere.com']
+```
 
 ---
 
-## Step 7: Register Telegram Bot Webhook
-Once your site is live (e.g., `https://yourusername.pythonanywhere.com`), run the following command in your Bash Console to link your Telegram Bot directly to your Django application:
+## 8-QADAM: Web App ni ishga tushirish
+**Web** tab → **Reload** tugmasini bosing.
+
+Sayt ishlashi kerak: `https://SmartBoook.pythonanywhere.com`
+
+---
+
+## 9-QADAM: Telegram Bot (2 usul)
+
+### Usul 1: Polling (Osonroq)
+**Tasks** tab → **Add new task**:
+
+| Field | Value |
+|---|---|
+| Schedule | `Daily` |
+| Command | `/home/SmartBoook/.virtualenvs/smartbook-env/bin/python /home/SmartBoook/SmartBook/bot.py` |
+
+> **Eslatma:** PythonAnywhere bepul hisobda `always-on task` yo'q. Faqat **Tasks** (cron) orqali ishlaydi.
+
+### Usul 2: Webhook
+Console da:
 ```bash
-python manage.py set_webhook yourusername.pythonanywhere.com
+cd ~/SmartBook
+python manage.py set_webhook SmartBoook.pythonanywhere.com
 ```
 
-Click **Reload Web App** in the PythonAnywhere Web tab. Your system is now 100% configured, secure, and ready!
+---
+
+## 10-QADAM: Telegram Bot Token yangilash
+Agar bot token o'zgargan bo'lsa, `config/settings.py` da yangilang:
+
+```python
+TELEGRAM_BOT_TOKEN = 'YANGI_TOKEN'
+```
+
+Keyin **Web** tab → **Reload**
+
+---
+
+## Xatoliklarni tuzatish
+
+| Muammo | Yechim |
+|---|---|
+| 500 xato | WSGI faylini tekshiring |
+| Static topilmadi | `collectstatic` ishga tushing |
+| Bot ishlamayapti | Token tekshiring, task ni qayta ishga tushing |
+| Media rasm ko'rinmayapti | Static files mapping to'g'ri ekanligini tekshiring |
+| CSRF xato | `ALLOWED_HOSTS` ga domain qo'shing |
+
+---
+
+## Server URL
+```
+https://SmartBoook.pythonanywhere.com
+```
