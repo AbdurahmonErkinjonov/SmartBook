@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}SmartBook Admin - Kategoriyani tahrirlash{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--primary-blue);">
+            <i class="fa-solid fa-pen-to-square"></i> Kategoriyani tahrirlash
+        </h2>
+        <a href="{% url 'admin_categories' %}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+            Bekor qilish
+        </a>
+    </div>
+
+    <div class="glass-card">
+        <form action="{% url 'edit_category' category.pk %}" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% csrf_token %}
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">Nomlanishi (UZ) <span style="color:var(--accent-red)">*</span></label>
+                <input type="text" name="name_uz" value="{{ category.name_uz }}" required style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">Nomlanishi (RU) <span style="color:var(--accent-red)">*</span></label>
+                <input type="text" name="name_ru" value="{{ category.name_ru }}" required style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none;">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="font-size: 1.05rem; padding: 0.9rem 2rem; width: 100%; margin-top: 1rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Saqlash
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

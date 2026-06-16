@@ -1,0 +1,198 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}{{ month_name }} {{ year }} - Statistika{% endblock %}
+{% block page_title %}{{ month_name }} {{ year }} - Statistika{% endblock %}
+
+{% block content %}
+<style>
+    .back-link{
+        display:inline-flex;align-items:center;gap:0.5rem;
+        color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:600;
+        margin-bottom:1.5rem;transition:color 0.2s;
+    }
+    .back-link:hover{color:var(--blue);}
+
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+    .summary-card{
+        background:var(--glass);border:1px solid var(--border);border-radius:14px;
+        padding:1.25rem 1.5rem;text-align:center;
+    }
+    .summary-card .num{font-size:2rem;font-weight:800;line-height:1;}
+    .summary-card .label{font-size:0.78rem;color:var(--muted);margin-top:0.3rem;}
+    .summary-card.total .num{color:var(--blue);}
+    .summary-card.confirmed .num{color:#10b981;}
+    .summary-card.rejected .num{color:#ff3333;}
+    .summary-card.pending .num{color:#f59e0b;}
+
+    .chart-card{
+        background:var(--glass);border:1px solid var(--border);border-radius:16px;
+        padding:1.5rem;margin-bottom:2rem;
+    }
+    .chart-title{font-size:1rem;font-weight:700;margin-bottom:1rem;}
+    .chart-container{position:relative;width:100%;height:300px;}
+
+    .table-card{
+        background:var(--glass);border:1px solid var(--border);border-radius:16px;
+        overflow:hidden;margin-bottom:2rem;
+    }
+    .table-card table{width:100%;border-collapse:collapse;}
+    .table-card th{
+        padding:0.85rem 1rem;text-align:left;font-size:0.78rem;font-weight:700;
+        text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);
+        background:rgba(0,0,0,0.2);border-bottom:1px solid var(--border);
+    }
+    .table-card td{
+        padding:0.75rem 1rem;font-size:0.88rem;
+        border-bottom:1px solid rgba(255,255,255,0.03);
+    }
+    .table-card tr:last-child td{border-bottom:none;}
+    .table-card tr:hover td{background:rgba(255,255,255,0.02);}
+    .table-card .total-row td{
+        font-weight:700;background:rgba(0,153,255,0.05);
+        border-top:2px solid var(--blue);color:var(--blue);
+    }
+    .badge-sm{
+        display:inline-flex;align-items:center;gap:0.25rem;
+        padding:0.2rem 0.5rem;border-radius:12px;font-size:0.75rem;font-weight:700;
+    }
+    .badge-green{background:rgba(16,185,129,0.12);color:#10b981;}
+    .badge-red{background:rgba(255,51,51,0.12);color:#ff6b6b;}
+    .badge-yellow{background:rgba(245,158,11,0.12);color:#f59e0b;}
+</style>
+
+<a href="{% url 'admin_statistics' %}" class="back-link">
+    <i class="fa-solid fa-arrow-left"></i> Orqaga
+</a>
+
+<div class="summary-grid">
+    <div class="summary-card total">
+        <div class="num">{{ total }}</div>
+        <div class="label">Jami buyurtmalar</div>
+    </div>
+    <div class="summary-card confirmed">
+        <div class="num">{{ confirmed }}</div>
+        <div class="label">Qabul qilingan</div>
+    </div>
+    <div class="summary-card rejected">
+        <div class="num">{{ rejected }}</div>
+        <div class="label">Rad etilgan</div>
+    </div>
+    <div class="summary-card pending">
+        <div class="num">{{ pending }}</div>
+        <div class="label">Kutilayotgan</div>
+    </div>
+</div>
+
+<div class="chart-card">
+    <div class="chart-title">Kunlik buyurtmalar (Qabul qilingan)</div>
+    <div class="chart-container">
+        <canvas id="dailyChart"></canvas>
+    </div>
+</div>
+
+<div class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Sana</th>
+                <th>Jami</th>
+                <th>Qabul qilingan</th>
+                <th>Rad etilgan</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in daily_data %}
+            <tr>
+                <td>{{ d.day }}</td>
+                <td>{{ d.date }}</td>
+                <td><span class="badge-sm" style="background:rgba(0,153,255,0.1);color:#0099ff;">{{ d.total }}</span></td>
+                <td><span class="badge-sm badge-green">{{ d.confirmed }}</span></td>
+                <td><span class="badge-sm badge-red">{{ d.rejected }}</span></td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="2"><i class="fa-solid fa-calculator"></i> Umumiy</td>
+                <td><span class="badge-sm" style="background:rgba(0,153,255,0.2);color:#0099ff;">{{ total }}</span></td>
+                <td><span class="badge-sm badge-green">{{ confirmed }}</span></td>
+                <td><span class="badge-sm badge-red">{{ rejected }}</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    var days = [{% for d in daily_data %}{{ d.day }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    var confirmed = [{% for d in daily_data %}{{ d.confirmed }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    var rejected = [{% for d in daily_data %}{{ d.rejected }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+    var ctx = document.getElementById('dailyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: days.map(function(d) { return d + '-{{ month_name|truncatechars:3 }}'; }),
+            datasets: [
+                {
+                    label: 'Qabul qilingan',
+                    data: confirmed,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#10b981',
+                },
+                {
+                    label: 'Rad etilgan',
+                    data: rejected,
+                    borderColor: '#ff3333',
+                    backgroundColor: 'rgba(255,51,51,0.05)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#ff3333',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#9ca3af', font: { family: 'Outfit' } }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15,22,38,0.95)',
+                    titleColor: '#f3f4f6',
+                    bodyColor: '#9ca3af',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    cornerRadius: 8,
+                    padding: 12,
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#6b7280', font: { family: 'Outfit', size: 11 } },
+                    grid: { color: 'rgba(255,255,255,0.04)' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#6b7280',
+                        font: { family: 'Outfit', size: 11 },
+                        stepSize: 1,
+                    },
+                    grid: { color: 'rgba(255,255,255,0.04)' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

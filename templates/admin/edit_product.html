@@ -1,0 +1,77 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Mahsulotni tahrirlash{% endblock %}
+{% block page_title %}Mahsulotni tahrirlash{% endblock %}
+
+{% block content %}
+<div style="max-width:750px;margin:0 auto;">
+    <div class="glass-card">
+        <div class="section-header">
+            <span class="section-title"><i class="fa-solid fa-pen" style="color:var(--blue);margin-right:6px;"></i>Mahsulotni tahrirlash (ID: {{ product.id }})</span>
+            <a href="{% url 'admin_products' %}" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Orqaga</a>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+                <div class="form-group">
+                    <label for="name_uz">Nomi (UZ)</label>
+                    <input type="text" id="name_uz" name="name_uz" value="{{ product.name_uz }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="name_ru">Nomi (RU)</label>
+                    <input type="text" id="name_ru" name="name_ru" value="{{ product.name_ru }}" required>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+                <div class="form-group">
+                    <label for="category">Kategoriya</label>
+                    <select id="category" name="category" required>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if cat.id == product.category.id %}selected{% endif %}>{{ cat.name_uz }} / {{ cat.name_ru }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="price">Narxi (so'mda)</label>
+                    <input type="number" id="price" name="price" step="0.01" value="{{ product.price }}" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="display:grid;grid-template-columns:80px 1fr;gap:1rem;align-items:center;">
+                <div>
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="img-thumb" style="width:70px;height:70px;" alt="Product">
+                    {% else %}
+                        <div class="img-thumb" style="width:70px;height:70px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.8rem;">Yo'q</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="image">Yangi rasm yuklash (ixtiyoriy)</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description_uz">Tavsif (UZ)</label>
+                <textarea id="description_uz" name="description_uz" required>{{ product.description_uz }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="description_ru">Tavsif (RU)</label>
+                <textarea id="description_ru" name="description_ru" required>{{ product.description_ru }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-wrap">
+                    <input type="checkbox" name="is_sale" {% if product.is_sale %}checked{% endif %}>
+                    <span>Aksiya (chegirma)</span>
+                </label>
+            </div>
+
+            <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa-solid fa-save"></i> Saqlash</button>
+                <a href="{% url 'admin_products' %}" class="btn btn-outline" style="flex:1;text-align:center;justify-content:center;">Bekor qilish</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Kodni Tasdiqlash
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 4rem auto;">
+    <div class="glass-card" style="border-color: rgba(0, 153, 255, 0.15);">
+        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1.5rem; border-left: 4px solid var(--primary-blue); padding-left: 0.75rem;">
+            <span class="lang-uz">Kod tekshirish</span>
+            <span class="lang-ru">Проверка кода</span>
+        </h2>
+
+        <form action="{% url 'verify_code' %}" method="POST" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% csrf_token %}
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">
+                    <span class="lang-uz">Telegram orqali olingan kod</span>
+                    <span class="lang-ru">Код из Telegram</span>
+                </label>
+                <input type="text" name="otp_code" required placeholder="XXXXXX" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition-smooth);">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.95rem 1.2rem; font-size: 1rem;">
+                <span class="lang-uz">Tasdiqlash</span>
+                <span class="lang-ru">Подтвердить</span>
+            </button>
+
+            <div style="color: var(--text-muted); font-size: 0.95rem;">
+                <span class="lang-uz">Agar kod kelmasa, iltimos Telegram botga qaytib "/start" buyrug'ini yuboring.</span>
+                <span class="lang-ru">Если код не пришёл, пожалуйста, вернитесь в Telegram-бот и отправьте команду "/start".</span>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

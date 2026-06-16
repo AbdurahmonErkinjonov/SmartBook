@@ -1,0 +1,127 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Mahsulotlar boshqaruvi{% endblock %}
+{% block page_title %}Mahsulotlar boshqaruvi{% endblock %}
+
+{% block content %}
+<style>
+    .add-form{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:2rem;}
+    .add-form h3{font-size:1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .form-grid .full{grid-column:1/-1;}
+    @media(max-width:700px){.form-grid{grid-template-columns:1fr;}}
+</style>
+
+<!-- Qo'shish formasi -->
+<div class="add-form">
+    <h3><i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i> Yangi mahsulot qo'shish</h3>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Nomi (UZ)</label>
+                <input type="text" name="name_uz" required placeholder="Masalan: Lenovo Legion 5">
+            </div>
+            <div class="form-group">
+                <label>Nomi (RU)</label>
+                <input type="text" name="name_ru" required placeholder="Masalan: Lenovo Legion 5">
+            </div>
+            <div class="form-group">
+                <label>Kategoriya</label>
+                <select name="category" required>
+                    <option value="">Tanlang...</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name_uz }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Narxi (UZS)</label>
+                <input type="number" name="price" required min="0" placeholder="1500000">
+            </div>
+            <div class="form-group full">
+                <label>Tavsif (UZ)</label>
+                <textarea name="description_uz" rows="2" placeholder="Mahsulot haqida qisqacha..."></textarea>
+            </div>
+            <div class="form-group full">
+                <label>Tavsif (RU)</label>
+                <textarea name="description_ru" rows="2" placeholder="Описание товара..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Rasm</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+                <label class="checkbox-wrap" style="margin-bottom:0;">
+                    <input type="checkbox" name="is_sale"> Aksiya mahsulot
+                </label>
+            </div>
+            <div class="full">
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                    <i class="fa-solid fa-plus"></i> Qo'shish
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Ro'yxat -->
+<div class="glass-card">
+    <div class="section-header">
+        <span class="section-title"><i class="fa-solid fa-box" style="color:var(--blue);margin-right:6px;"></i>Mavjud mahsulotlar</span>
+    </div>
+    {% if products %}
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:60px;">Rasm</th>
+                        <th>Nomi (UZ/RU)</th>
+                        <th>Kategoriya</th>
+                        <th>Narxi</th>
+                        <th>Aksiya</th>
+                        <th style="width:120px;text-align:right;">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="img-thumb" alt="Product">
+                                {% else %}
+                                    <span style="color:var(--muted);">Rasm yo'q</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="font-weight:600;">{{ product.name_uz }}</div>
+                                <div style="font-size:0.75rem;color:var(--muted);">{{ product.name_ru }}</div>
+                            </td>
+                            <td>{{ product.category.name_uz }}</td>
+                            <td style="font-weight:700;">{{ product.price|floatformat:0 }} so'm</td>
+                            <td>
+                                {% if product.is_sale %}
+                                    <span class="status status-confirmed">Aksiya</span>
+                                {% else %}
+                                    <span class="status status-pending">Yo'q</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align:right;">
+                                <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+                                    <a href="{% url 'edit_product' product.pk %}" class="btn btn-outline btn-sm">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    <a href="{% url 'delete_product' product.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Haqiqatan ham bu mahsulotni o\'chirib yubormoqchimisiz?');">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color:var(--muted);text-align:center;padding:2rem 0;">Hech qanday mahsulot topilmadi.</p>
+    {% endif %}
+</div>
+{% endblock %}

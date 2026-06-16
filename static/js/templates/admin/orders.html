@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}SmartBook Admin - Buyurtmalar{% endblock %}
+
+{% block content %}
+<div style="max-width: 950px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--primary-blue);">
+            <i class="fa-solid fa-clipboard-list"></i> Buyurtmalar ro'yxati
+        </h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+
+    {% if orders %}
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            {% for order in orders %}
+                <div class="glass-card" style="padding: 2rem; position: relative; border-color: {% if order.status == 'pending' %}rgba(234, 179, 8, 0.25){% elif order.status == 'confirmed' %}rgba(16, 185, 129, 0.25){% else %}rgba(239, 68, 68, 0.25){% endif %};">
+                    
+                    <!-- Order Top Header Info -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">Buyurtma raqami:</span>
+                            <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary-blue); font-family: monospace;">#{{ order.order_number }}</h3>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-calendar-days"></i> {{ order.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        
+                        <div style="text-align: right;">
+                            <span style="display: block; font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">Jami Summa:</span>
+                            <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary-blue);">{{ order.total_price|floatformat:0 }} UZS</span>
+                            
+                            <!-- Status Badges -->
+                            <div style="margin-top: 0.4rem;">
+                                {% if order.status == 'pending' %}
+                                    <span style="background: rgba(234,179,8,0.15); color: #eab308; border: 1px solid rgba(234,179,8,0.3); padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                        <i class="fa-solid fa-clock"></i> Kutilmoqda
+                                    </span>
+                                {% elif order.status == 'confirmed' %}
+                                    <span style="background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                        <i class="fa-solid fa-circle-check"></i> Tasdiqlandi
+                                    </span>
+                                {% else %}
+                                    <span style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                        <i class="fa-solid fa-circle-xmark"></i> Rad etildi
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Details Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 1.5rem;">
+                        <!-- Customer Info -->
+                        <div>
+                            <h4 style="font-weight: 700; margin-bottom: 0.75rem; border-bottom: 1px dashed var(--border-glass); padding-bottom: 0.25rem; color: var(--primary-blue);">Mijoz ma'lumotlari</h4>
+                            <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.95rem;">
+                                <li>Ismi: <b>{{ order.full_name }}</b></li>
+                                <li>Telegram: <b>@{{ order.telegram_username }}</b></li>
+                                <li>Telefon 1: <a href="tel:{{ order.phone1 }}" style="color: var(--primary-blue); font-weight: 600; text-decoration: none;">{{ order.phone1 }}</a></li>
+                                <li>Telefon 2: {% if order.phone2 %}<a href="tel:{{ order.phone2 }}" style="color: var(--primary-blue); text-decoration: none;">{{ order.phone2 }}</a>{% else %}<i>Kiritilmagan</i>{% endif %}</li>
+                                <li>To'lov turi: <b>{% if order.payment_method == 'cash' %}Naqd pul{% else %}Plastik karta{% endif %}</b></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Address and Map -->
+                        <div>
+                            <h4 style="font-weight: 700; margin-bottom: 0.75rem; border-bottom: 1px dashed var(--border-glass); padding-bottom: 0.25rem; color: var(--primary-blue);">Yetkazib berish manzili</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Address: <b>{{ order.address_text }}</b></p>
+                            
+                            <!-- Static google maps link and Leaflet map preview container -->
+                            {% if order.location_lat and order.location_lon %}
+                                <div id="map-{{ order.id }}" style="height: 150px; border-radius: 8px; border: 1px solid var(--border-glass); margin-top: 0.5rem;"></div>
+                                <a href="https://maps.google.com/?q={{ order.location_lat }},{{ order.location_lon }}" target="_blank" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-top: 0.5rem; width: 100%;">
+                                    <i class="fa-solid fa-map-location-dot"></i> Google Maps'da ko'rish
+                                </a>
+                            {% else %}
+                                <p style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">Joylashuv belgilanmagan</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Ordered items list -->
+                    <div style="background: var(--bg-dark); border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border-glass); margin-bottom: 1.75rem;">
+                        <h4 style="font-weight: 700; margin-bottom: 0.75rem; color: var(--primary-blue);">Xarid qilingan mahsulotlar</h4>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            {% for item in order.items.all %}
+                                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 0.25rem;">
+                                    <span>
+                                        {{ forloop.counter }}. <b>{{ item.product.name_uz|default:"O'chirilgan mahsulot" }}</b> 
+                                        <span style="color: var(--text-muted);">x{{ item.quantity }}</span>
+                                    </span>
+                                    <span style="font-weight: 700;">{{ item.price|floatformat:0 }} UZS dan</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Bottom Decision Buttons: Tasdiqlash, Rad etish, O'chirish -->
+                    <div style="display: flex; gap: 1rem; border-top: 1px solid var(--border-glass); padding-top: 1.25rem; flex-wrap: wrap;">
+                        {% if order.status == 'pending' %}
+                            <a href="{% url 'approve_order' order.pk %}" class="btn" style="background: linear-gradient(135deg, #10b981, #059669); color: white; flex: 1; min-width: 130px;" onclick="return confirm('Buyurtmani tasdiqlashni xohlaysizmi? Mijozga tasdiqlash xabari yuboriladi.')">
+                                <i class="fa-solid fa-check-double"></i> Tasdiqlash
+                            </a>
+                            <a href="{% url 'reject_order' order.pk %}" class="btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; flex: 1; min-width: 130px;" onclick="return confirm('Buyurtmani rad etishni xohlaysizmi? Mijozga rad etilganlik xabari yuboriladi.')">
+                                <i class="fa-solid fa-ban"></i> Rad etish
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'delete_order' order.pk %}" class="btn btn-danger" style="flex: 1; min-width: 130px;" onclick="return confirm('Buyurtmani o\'chirishni xohlaysizmi? Hech qanday xabar yuborilmaydi.')">
+                            <i class="fa-solid fa-trash-can"></i> O'chirish
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Inline script to load mini Leaflet map coordinates for each order -->
+        <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            {% for order in orders %}
+                {% if order.location_lat and order.location_lon %}
+                    try {
+                        const orderLat = {{ order.location_lat }};
+                        const orderLon = {{ order.location_lon }};
+                        const mapId = 'map-{{ order.id }}';
+                        
+                        // Initialize mini Leaflet Map
+                        const orderMap = L.map(mapId, {
+                            zoomControl: false,
+                            attributionControl: false,
+                            boxZoom: false,
+                            doubleClickZoom: false,
+                            dragging: false,
+                            scrollWheelZoom: false
+                        }).setView([orderLat, orderLon], 14);
+                        
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(orderMap);
+                        L.marker([orderLat, orderLon]).addTo(orderMap);
+                    } catch (e) {
+                        console.error("Leaflet error for order #{{ order.order_number }}:", e);
+                    }
+                {% endif %}
+            {% endfor %}
+        });
+        </script>
+
+    {% else %}
+        <div class="glass-card" style="text-align: center; padding: 5rem 2rem;">
+            <i class="fa-solid fa-receipt" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1.5rem; display: block;"></i>
+            <p style="color: var(--text-muted); font-size: 1.15rem;">Hozircha buyurtmalar kelib tushmagan.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

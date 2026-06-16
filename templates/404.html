@@ -1,0 +1,318 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Kirish Taqiqlangan / Sahifa Topilmadi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #080c14;
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: 0;
+            animation: float 9s ease-in-out infinite;
+        }
+        .blob-blue {
+            width: 500px; height: 500px;
+            background: rgba(0, 153, 255, 0.12);
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+        .blob-red {
+            width: 450px; height: 450px;
+            background: rgba(255, 51, 51, 0.08);
+            bottom: -100px; right: -100px;
+            animation-delay: -4.5s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 20px) scale(1.05); }
+        }
+
+        /* Floating particles */
+        .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(255, 51, 51, 0.3);
+            border-radius: 50%;
+            animation: particleFloat linear infinite;
+        }
+        @keyframes particleFloat {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Card */
+        .error-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(15, 22, 38, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 51, 51, 0.15);
+            border-radius: 24px;
+            padding: 3.5rem 2.5rem;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 40px rgba(255, 51, 51, 0.05);
+            text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            margin: 1.5rem;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Error Icon */
+        .error-icon {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, rgba(255, 51, 51, 0.2), rgba(255, 51, 51, 0.05));
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.75rem;
+            font-size: 2.2rem;
+            color: #ff4d4d;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.2);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 51, 51, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255, 51, 51, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 51, 51, 0.2); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ff6b6b, #ff4d4d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #f3f4f6;
+        }
+
+        .description {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Allowed emails info */
+        .allowed-info {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+        .allowed-info p {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .allowed-info p i { color: #f59e0b; }
+        .allowed-info .email-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.88rem;
+            color: #60a5fa;
+            font-weight: 500;
+            padding: 0.25rem 0;
+        }
+        .allowed-info .email-item i {
+            font-size: 0.75rem;
+            color: #10b981;
+        }
+
+        /* Buttons container */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0099ff, #0077cc);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 153, 255, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 153, 255, 0.45);
+        }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #f3f4f6;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Footer */
+        .card-footer {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+        .card-footer a {
+            color: #4b5563;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-footer a:hover { color: #9ca3af; }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .error-card {
+                padding: 2.5rem 1.25rem 2rem;
+                margin: 1rem;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 2.4rem;
+            }
+            h2 {
+                font-size: 1.15rem;
+            }
+            .description {
+                font-size: 0.88rem;
+                margin-bottom: 1.5rem;
+            }
+            .allowed-info {
+                padding: 1rem;
+                margin-bottom: 1.5rem;
+            }
+            .allowed-info .email-item {
+                font-size: 0.82rem;
+            }
+            .btn {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob-blue"></div>
+    <div class="blob blob-red"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="error-card">
+        <div class="error-icon">
+            <i class="fa-solid fa-ban"></i>
+        </div>
+
+        <h1>404</h1>
+        <h2>Kirish Taqiqlangan</h2>
+        
+        <p class="description">
+            Kechirasiz, siz kiritgan Google akkauntda ushbu tizimga kirish huquqi mavjud emas yoki sahifa topilmadi. Faqat ro'yxatdan o'tgan administratorlar kirishi mumkin.
+        </p>
+
+        <!-- Allowed emails info -->
+        <div class="allowed-info">
+            <p><i class="fa-solid fa-triangle-exclamation"></i> Ruxsat etilgan admin akkauntlar:</p>
+            <div class="email-item">
+                <i class="fa-solid fa-circle-check"></i>
+                abdirahmon31@gmail.com
+            </div>
+            <div class="email-item">
+                <i class="fa-solid fa-circle-check"></i>
+                xakimoverkin03@gmail.com
+            </div>
+        </div>
+
+        <div class="actions">
+            <!-- Action to re-login with Google -->
+            <a href="/smart723BOOK1616/" class="btn btn-primary">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Qaytadan tizimga kirish
+            </a>
+            <a href="/" class="btn btn-secondary">
+                <i class="fa-solid fa-house"></i>
+                Asosiy sahifaga qaytish
+            </a>
+        </div>
+
+        <div class="card-footer">
+            SmartBook &copy; 2026 &mdash; Barcha huquqlar himoyalangan
+        </div>
+    </div>
+
+    <script>
+        // Generate floating particles
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 15; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (8 + Math.random() * 12) + 's';
+            p.style.animationDelay = (Math.random() * 8) + 's';
+            p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+            container.appendChild(p);
+        }
+    </script>
+</body>
+</html>

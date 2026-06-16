@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Kodni Tasdiqlash
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 3rem auto;">
+    <div class="glass-card" style="text-align: center; border-color: rgba(0, 153, 255, 0.25); box-shadow: 0 0 25px rgba(0,153,255,0.15);">
+        <!-- Icon -->
+        <div style="background: rgba(0, 153, 255, 0.1); width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(0, 153, 255, 0.2);">
+            <i class="fa-solid fa-user-shield" style="color: var(--primary-blue); font-size: 2rem;"></i>
+        </div>
+
+        <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem;">
+            <span class="lang-uz">Tasdiqlash kodi</span>
+            <span class="lang-ru">Код подтверждения</span>
+        </h2>
+        
+        <p class="lang-uz" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem;">
+            Telegram orqali <b>@{{ username }}</b> hisobiga yuborilgan 6 xonali tasdiqlash kodini kiriting.
+        </p>
+        <p class="lang-ru" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem;">
+            Введите 6-значный код подтверждения, отправленный на аккаунт Telegram <b>@{{ username }}</b>.
+        </p>
+
+        <!-- Form -->
+        <form action="{% url 'verify_code' %}" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% csrf_token %}
+            <div>
+                <input type="text" name="code" required maxlength="6" minlength="6" placeholder="******" style="width: 100%; background: var(--bg-dark); border: 2px solid var(--border-glass); border-radius: 10px; color: white; padding: 1rem; text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: 8px; font-family: monospace; outline: none; transition: var(--transition-smooth); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);">
+            </div>
+
+            <!-- Attempts left -->
+            <p style="font-size: 0.85rem; color: var(--accent-red); font-weight: 600;">
+                <span class="lang-uz"><i class="fa-solid fa-clock-rotate-left"></i> Qolgan urinishlar soni: <b>{{ attempts_left }}</b> ta</span>
+                <span class="lang-ru"><i class="fa-solid fa-clock-rotate-left"></i> Осталось попыток: <b>{{ attempts_left }}</b></span>
+            </p>
+
+            <button type="submit" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.9rem 1.5rem; width: 100%;">
+                <i class="fa-solid fa-check"></i>
+                <span class="lang-uz">Kodni tasdiqlash</span>
+                <span class="lang-ru">Подтвердить код</span>
+            </button>
+        </form>
+
+        <a href="{% url 'cart_view' %}" class="btn btn-outline" style="width: 100%; margin-top: 1rem; font-size: 0.95rem;">
+            <i class="fa-solid fa-arrow-left-long"></i>
+            <span class="lang-uz">Orqaga qaytish</span>
+            <span class="lang-ru">Назад</span>
+        </a>
+    </div>
+</div>
+
+<script>
+// Auto-focus code input
+document.querySelector('input[name="code"]').focus();
+// Customize style on active selection
+const codeInput = document.querySelector('input[name="code"]');
+codeInput.addEventListener('focus', () => {
+    codeInput.style.borderColor = 'var(--primary-blue)';
+    codeInput.style.boxShadow = '0 0 10px var(--primary-blue-glow), inset 0 2px 4px rgba(0,0,0,0.5)';
+});
+codeInput.addEventListener('blur', () => {
+    codeInput.style.borderColor = 'var(--border-glass)';
+    codeInput.style.boxShadow = 'inset 0 2px 4px rgba(0,0,0,0.5)';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login – SmartBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #080c14;
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+        .blob-blue {
+            width: 500px; height: 500px;
+            background: rgba(0, 153, 255, 0.12);
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+        .blob-red {
+            width: 400px; height: 400px;
+            background: rgba(255, 51, 51, 0.1);
+            bottom: -100px; right: -100px;
+            animation-delay: -4s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 20px) scale(1.05); }
+        }
+
+        /* Card */
+        .login-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(15, 22, 38, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Logo */
+        .logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        .logo-wrap img {
+            height: 25px;
+            background: white;
+            border-radius: 6px;
+            padding: 2px 6px;
+        }
+
+        /* Shield icon */
+        .shield-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, rgba(0,153,255,0.2), rgba(0,153,255,0.05));
+            border: 1px solid rgba(0,153,255,0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
+            color: #0099ff;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            background: linear-gradient(135deg, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        /* Error box */
+        .error-box {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.5rem;
+            color: #ff6b6b;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            text-align: left;
+        }
+        .error-box i { margin-top: 2px; flex-shrink: 0; }
+
+        /* Forms & Fields */
+        .form-group {
+            text-align: left;
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-bottom: 0.4rem;
+        }
+        .form-group input {
+            width: 100%;
+            background: rgba(8, 12, 20, 0.6);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #f3f4f6;
+            padding: 0.75rem 1rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #0099ff;
+            box-shadow: 0 0 10px rgba(0, 153, 255, 0.25);
+        }
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.85rem 1.5rem;
+            background: linear-gradient(135deg, #0099ff, #0077cc);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(0, 153, 255, 0.2);
+            margin-top: 0.5rem;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 153, 255, 0.4);
+            opacity: 0.95;
+        }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* Footer */
+        .card-footer {
+            margin-top: 2rem;
+            font-size: 0.78rem;
+            color: #374151;
+        }
+        .card-footer a {
+            color: #4b5563;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-footer a:hover { color: #9ca3af; }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2.25rem 1.25rem 1.75rem;
+                margin: 1rem;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .subtitle {
+                font-size: 0.82rem;
+                margin-bottom: 1.5rem;
+            }
+            .btn-submit {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob-blue"></div>
+    <div class="blob blob-red"></div>
+
+    <div class="login-card">
+        <!-- Logo -->
+        <div class="logo-wrap">
+            <img src="{% static 'img/logo.png' %}" alt="SmartBook Logo">
+        </div>
+
+        <!-- Shield icon -->
+        <div class="shield-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <h1>Admin Panel</h1>
+        <p class="subtitle">Davom etish uchun login va parolni kiriting.</p>
+        
+        <!-- Error message -->
+        {% if error %}
+        <div class="error-box">
+            <i class="fa-solid fa-circle-xmark"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Login</label>
+                <input type="text" id="username" name="username" placeholder="adminsmartbook" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="password">Parol</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-right-to-bracket"></i> Kirish
+            </button>
+        </form>
+
+        <div class="card-footer" style="margin-top:1.5rem;">
+            <a href="/">← Asosiy saytga qaytish</a>
+        </div>
+
+    </div>
+</body>
+</html>

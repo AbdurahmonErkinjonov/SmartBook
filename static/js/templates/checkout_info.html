@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Ma'lumot Kiritish
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 2rem; border-left: 4px solid var(--primary-blue); padding-left: 0.75rem;">
+        <span class="lang-uz">Ma'lumot kiritish</span>
+        <span class="lang-ru">Ввод данных</span>
+    </h2>
+
+    <div class="glass-card" style="border-color: rgba(0, 153, 255, 0.15);">
+        <form action="{% url 'checkout_details' %}" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% csrf_token %}
+            
+            <!-- Hidden Location Coordinates -->
+            <input type="hidden" name="latitude" id="id_latitude" required>
+            <input type="hidden" name="longitude" id="id_longitude" required>
+
+            <!-- Name -->
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">
+                    <span class="lang-uz">Ismingiz</span>
+                    <span class="lang-ru">Ваше Имя</span>
+                </label>
+                <input type="text" name="name" value="{{ name }}" required style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none; border-color: var(--primary-blue);" readonly>
+            </div>
+
+            <!-- Phone Numbers -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">
+                        <span class="lang-uz">Telefon raqamingiz <span style="color:var(--accent-red)">*</span></span>
+                        <span class="lang-ru">Номер телефона <span style="color:var(--accent-red)">*</span></span>
+                    </label>
+                    <input type="text" name="phone1" required placeholder="+998 (90) 123-45-67" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition-smooth);">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">
+                        <span class="lang-uz">Qo'shimcha telefon raqam</span>
+                        <span class="lang-ru">Дополнительный телефон</span>
+                    </label>
+                    <input type="text" name="phone2" placeholder="+998 (90) 987-65-43" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition-smooth);">
+                </div>
+            </div>
+
+            <!-- Interactive Map coordinate picker -->
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">
+                    <span class="lang-uz">Xaritadan joylashuvingizni belgilang <span style="color:var(--accent-red)">*</span></span>
+                    <span class="lang-ru">Укажите местоположение на карте <span style="color:var(--accent-red)">*</span></span>
+                </label>
+                <div id="map"></div>
+                <div style="background: rgba(0, 153, 255, 0.05); padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(0, 153, 255, 0.15); font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                    <span>Coordinates: <b id="coord-display">Not selected</b></span>
+                    <span style="color: var(--primary-blue); font-weight:600;"><i class="fa-solid fa-map-location-dot"></i> Drag marker or click map</span>
+                </div>
+            </div>
+
+            <!-- Textual Address Description -->
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-white);">
+                    <span class="lang-uz">Yetkazib berish manzili (yozma) <span style="color:var(--accent-red)">*</span></span>
+                    <span class="lang-ru">Адрес доставки (текстом) <span style="color:var(--accent-red)">*</span></span>
+                </label>
+                <textarea name="address_text" required rows="3" placeholder="Tuman, ko'cha nomi, uy raqami, xonadon raqami, mo'ljal..." style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition-smooth); resize: vertical;"></textarea>
+            </div>
+
+            <!-- Payment Method -->
+            <div>
+                <label style="display: block; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text-white);">
+                    <span class="lang-uz">To'lov turi <span style="color:var(--accent-red)">*</span></span>
+                    <span class="lang-ru">Тип оплаты <span style="color:var(--accent-red)">*</span></span>
+                </label>
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="payment_method" value="cash" checked style="width:1.2rem; height:1.2rem; accent-color: var(--primary-blue);">
+                        <span class="lang-uz" style="font-weight: 600;">Naqd pul orqali</span>
+                        <span class="lang-ru" style="font-weight: 600;">Наличными</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="payment_method" value="card" style="width:1.2rem; height:1.2rem; accent-color: var(--primary-blue);">
+                        <span class="lang-uz" style="font-weight: 600;">Plastik karta orqali</span>
+                        <span class="lang-ru" style="font-weight: 600;">Пластиковой картой</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="font-size: 1.15rem; padding: 0.9rem 2rem; width: 100%; margin-top: 1rem;">
+                <i class="fa-solid fa-square-check"></i>
+                <span class="lang-uz">Buyurtmani tasdiqlash</span>
+                <span class="lang-ru">Подтвердить заказ</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Default location: Tashkent, Uzbekistan
+    const defaultLat = 41.311081;
+    const defaultLng = 69.240562;
+    
+    // Set default coordinates in form
+    document.getElementById('id_latitude').value = defaultLat;
+    document.getElementById('id_longitude').value = defaultLng;
+    document.getElementById('coord-display').innerText = `${defaultLat.toFixed(6)}, ${defaultLng.toFixed(6)}`;
+
+    // Initialize Leaflet Map
+    const map = L.map('map').setView([defaultLat, defaultLng], 12);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Create a draggable marker
+    const marker = L.marker([defaultLat, defaultLng], {
+        draggable: true
+    }).addTo(map);
+
+    // Function to update fields
+    function updateCoords(lat, lng) {
+        document.getElementById('id_latitude').value = lat;
+        document.getElementById('id_longitude').value = lng;
+        document.getElementById('coord-display').innerText = `${parseFloat(lat).toFixed(6)}, ${parseFloat(lng).toFixed(6)}`;
+    }
+
+    // Map Click Handler
+    map.on('click', (e) => {
+        const { lat, lng } = e.latlng;
+        marker.setLatLng([lat, lng]);
+        updateCoords(lat, lng);
+    });
+
+    // Marker Drag Handler
+    marker.on('dragend', () => {
+        const { lat, lng } = marker.getLatLng();
+        updateCoords(lat, lng);
+    });
+});
+</script>
+{% endblock %}

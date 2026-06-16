@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}SmartBook Admin - Mahsulotlar{% endblock %}
+
+{% block content %}
+<div style="max-width: 950px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--primary-blue);">
+            <i class="fa-solid fa-laptop"></i> Mahsulotlar boshqaruvi
+        </h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Add Product Form -->
+    <div class="glass-card" style="margin-bottom: 3rem;">
+        <h3 style="font-weight: 700; font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--primary-blue);">Yangi mahsulot qo'shish</h3>
+        <form action="{% url 'admin_products' %}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+                <!-- UZ Name -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Mahsulot nomi (UZ) <span style="color:var(--accent-red)">*</span></label>
+                    <input type="text" name="name_uz" required placeholder="Masalan: ASUS ROG Strix" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+                </div>
+                <!-- RU Name -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Mahsulot nomi (RU) <span style="color:var(--accent-red)">*</span></label>
+                    <input type="text" name="name_ru" required placeholder="Masalan: ASUS ROG Strix" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                <!-- Category Select -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Kategoriyasi <span style="color:var(--accent-red)">*</span></label>
+                    <select name="category" required style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none; cursor: pointer;">
+                        <option value="" disabled selected>Kategoriyani tanlang</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name_uz }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Price -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Narxi (UZS) <span style="color:var(--accent-red)">*</span></label>
+                    <input type="number" step="0.01" name="price" required placeholder="Masalan: 12000000" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+                </div>
+                <!-- Image -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Mahsulot Rasmi <span style="color:var(--accent-red)">*</span></label>
+                    <input type="file" name="image" required style="width: 100%; color: white; padding-top: 0.5rem;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                <!-- UZ Description -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Tavsifi (UZ) <span style="color:var(--accent-red)">*</span></label>
+                    <textarea name="description_uz" required rows="3" placeholder="Mahsulot haqida batafsil ma'lumot..." style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none; resize: vertical;"></textarea>
+                </div>
+                <!-- RU Description -->
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Tavsifi (RU) <span style="color:var(--accent-red)">*</span></label>
+                    <textarea name="description_ru" required rows="3" placeholder="Подробное описание товара..." style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none; resize: vertical;"></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem;">
+                <!-- Promotion check -->
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color: var(--accent-red);">
+                    <input type="checkbox" name="is_sale" style="width: 1.2rem; height: 1.2rem; accent-color: var(--accent-red);">
+                    Aksiyadagilar (Aksiya rukniga chiqarish)
+                </label>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Qo'shish
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products List Table -->
+    <h3 style="font-weight: 700; font-size: 1.25rem; margin-bottom: 1.5rem;">Mavjud Mahsulotlar</h3>
+    <div class="glass-card" style="padding: 0; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-glass);">
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Rasm</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Nomi (UZ)</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Kategoriya</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Narxi</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Turi</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700; text-align: right;">Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if products %}
+                    {% for prod in products %}
+                        <tr style="border-bottom: 1px solid var(--border-glass);">
+                            <td style="padding: 0.75rem 1rem;">
+                                <div style="width: 50px; height: 50px; background: #080c14; border: 1px solid var(--border-glass); border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 0.15rem;">
+                                    <img src="{{ prod.image.url }}" alt="{{ prod.name_uz }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                </div>
+                            </td>
+                            <td style="padding: 1rem; font-weight: 600;">{{ prod.name_uz }}</td>
+                            <td style="padding: 1rem; color: var(--text-muted);">{{ prod.category.name_uz }}</td>
+                            <td style="padding: 1rem; font-weight: 700; color: var(--primary-blue);">{{ prod.price|floatformat:0 }} UZS</td>
+                            <td style="padding: 1rem;">
+                                {% if prod.is_sale %}
+                                    <span style="background: rgba(255,51,51,0.15); color: var(--accent-red); font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AKSIYA</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 0.8rem;">Oddiy</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
+                                <a href="{% url 'edit_product' prod.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-color: rgba(0, 153, 255, 0.3); color: var(--primary-blue);">
+                                    <i class="fa-solid fa-pen"></i> Tahrirlash
+                                </a>
+                                <a href="{% url 'delete_product' prod.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-color: rgba(255, 51, 51, 0.3); color: var(--accent-red);" onclick="return confirm('Mahsulotni o\'chirishga ishonchingiz komilmi?')">
+                                    <i class="fa-solid fa-trash-can"></i> O'chirish
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" style="padding: 3rem; text-align: center; color: var(--text-muted);">Mahsulotlar mavjud emas.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

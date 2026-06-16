@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}SmartBook Admin - Dashboard{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--primary-blue);">
+            <i class="fa-solid fa-gauge-high"></i> Admin Dashboard
+        </h2>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="font-size: 0.9rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 600;">SmartBook Management</span>
+            <a href="{% url 'admin_logout' %}" style="font-size: 0.85rem; background: rgba(255,50,50,0.15); color: #ff6b6b; border: 1px solid rgba(255,50,50,0.35); padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,50,50,0.3)'" onmouseout="this.style.background='rgba(255,50,50,0.15)'">
+                <i class="fa-solid fa-right-from-bracket"></i> Chiqish
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin Navigation Links Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <a href="{% url 'admin_orders' %}" class="glass-card" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; transition: var(--transition-smooth); border-color: rgba(0, 153, 255, 0.2);">
+            <i class="fa-solid fa-clipboard-list" style="font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+            <span style="font-size: 1.15rem; font-weight: 700; color: white; text-align: center;">Buyurtmalar</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">{{ pending_orders }} kutilmoqda</span>
+        </a>
+
+        <a href="{% url 'admin_products' %}" class="glass-card" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; transition: var(--transition-smooth);">
+            <i class="fa-solid fa-laptop" style="font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+            <span style="font-size: 1.15rem; font-weight: 700; color: white; text-align: center;">Mahsulotlar</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">{{ products_count }} ta mahsulot</span>
+        </a>
+
+        <a href="{% url 'admin_categories' %}" class="glass-card" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; transition: var(--transition-smooth);">
+            <i class="fa-solid fa-folder-tree" style="font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+            <span style="font-size: 1.15rem; font-weight: 700; color: white; text-align: center;">Kategoriyalar</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">{{ categories_count }} ta rukn</span>
+        </a>
+
+        <a href="{% url 'admin_banners' %}" class="glass-card" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; transition: var(--transition-smooth);">
+            <i class="fa-solid fa-images" style="font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+            <span style="font-size: 1.15rem; font-weight: 700; color: white; text-align: center;">Bannerlar</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">{{ banners_count }} ta banner</span>
+        </a>
+    </div>
+
+    <!-- Quick Stats Summary -->
+    <div class="glass-card" style="padding: 2rem;">
+        <h3 style="font-weight: 700; font-size: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 0.5rem; color: var(--primary-blue);">Tizim Statistikasi</h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2rem; text-align: center;">
+            <div>
+                <span style="display: block; font-size: 2rem; font-weight: 800; color: var(--primary-blue);">{{ orders_count }}</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Jami Buyurtmalar</span>
+            </div>
+            <div>
+                <span style="display: block; font-size: 2rem; font-weight: 800; color: #10b981;">{{ products_count }}</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Faol Mahsulotlar</span>
+            </div>
+            <div>
+                <span style="display: block; font-size: 2rem; font-weight: 800; color: var(--accent-red);">{{ pending_orders }}</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Kutilayotgan Buyurtmalar</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

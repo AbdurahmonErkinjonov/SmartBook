@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}SmartBook Admin - Bannerlar{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--primary-blue);">
+            <i class="fa-solid fa-images"></i> Bannerlar boshqaruvi
+        </h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Add Banner Form -->
+    <div class="glass-card" style="margin-bottom: 3rem;">
+        <h3 style="font-weight: 700; font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--primary-blue);">Yangi banner qo'shish</h3>
+        <form action="{% url 'admin_banners' %}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; align-items: center;">
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Sarlavha (Ixtiyoriy)</label>
+                    <input type="text" name="title" placeholder="Banner sarlavhasini kiriting" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Banner Rasmi <span style="color:var(--accent-red)">*</span></label>
+                    <input type="file" name="image" required style="width: 100%; color: white;">
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600;">
+                    <input type="checkbox" name="is_active" checked style="width: 1.2rem; height: 1.2rem; accent-color: var(--primary-blue);">
+                    Faol (Saytda ko'rsatiladi)
+                </label>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Qo'shish
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Banners List -->
+    <h3 style="font-weight: 700; font-size: 1.25rem; margin-bottom: 1.5rem;">Mavjud Bannerlar</h3>
+    {% if banners %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
+            {% for banner in banners %}
+                <div class="glass-card" style="padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                    <div style="width: 100%; height: 140px; border-radius: 8px; overflow: hidden; background: #080c14; border: 1px solid var(--border-glass);">
+                        <img src="{{ banner.image.url }}" alt="{{ banner.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div>
+                        <h4 style="font-weight: 700; font-size: 1.05rem; margin-bottom: 0.25rem;">{{ banner.title|default:"Sarlavhasiz Banner" }}</h4>
+                        <span style="font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border-radius: 4px; {% if banner.is_active %}background: rgba(16,185,129,0.1); color: #10b981;{% else %}background: rgba(255,255,255,0.05); color: var(--text-muted);{% endif %}">
+                            <i class="fa-solid {% if banner.is_active %}fa-check-circle{% else %}fa-minus-circle{% endif %}"></i>
+                            {% if banner.is_active %}Faol{% else %}Nofaol{% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'delete_banner' banner.pk %}" class="btn btn-outline" style="border-color: rgba(255,51,51,0.3); color: var(--accent-red); padding: 0.5rem;" onclick="return confirm('Bannerni o\'chirishga ishonchingiz komilmi?')">
+                        <i class="fa-solid fa-trash-can"></i> O'chirish
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass-card" style="text-align: center; padding: 3rem;">
+            <p style="color: var(--text-muted);">Hozircha bannerlar qo'shilmagan.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

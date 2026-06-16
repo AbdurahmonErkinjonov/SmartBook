@@ -1,0 +1,89 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Bannerlar boshqaruvi{% endblock %}
+{% block page_title %}Bannerlar boshqaruvi{% endblock %}
+
+{% block content %}
+<style>
+    .add-form{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:2rem;}
+    .add-form h3{font-size:1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+    .form-row{display:flex;gap:1rem;align-items:flex-end;}
+    .form-row .form-group{flex:1;}
+    .form-row .btn{flex-shrink:0;height:fit-content;}
+    @media(max-width:600px){.form-row{flex-direction:column;}}
+</style>
+
+<!-- Qo'shish formasi -->
+<div class="add-form">
+    <h3><i class="fa-solid fa-plus-circle" style="color:var(--blue);"></i> Yangi banner qo'shish</h3>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label>Sarlavha (ixtiyoriy)</label>
+                <input type="text" name="title" placeholder="Masalan: Yangi chegarmalar!">
+            </div>
+            <div class="form-group">
+                <label>Banner rasmi</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;padding-top:1.5rem;">
+                <label class="checkbox-wrap" style="margin-bottom:0;">
+                    <input type="checkbox" name="is_active" checked> Faol
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="padding:0.65rem 1.5rem;">
+                <i class="fa-solid fa-plus"></i> Qo'shish
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Ro'yxat -->
+<div class="glass-card">
+    <div class="section-header">
+        <span class="section-title"><i class="fa-solid fa-images" style="color:var(--blue);margin-right:6px;"></i>Mavjud bannerlar</span>
+    </div>
+    {% if banners %}
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:70px;">Rasm</th>
+                        <th>Sarlavha</th>
+                        <th style="width:100px;">Holati</th>
+                        <th style="width:100px;text-align:right;">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for banner in banners %}
+                        <tr>
+                            <td>
+                                {% if banner.image %}
+                                    <img src="{{ banner.image.url }}" class="img-thumb" alt="Banner">
+                                {% else %}
+                                    <span style="color:var(--muted);">Rasm yo'q</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ banner.title|default:"Sarlavhasiz" }}</td>
+                            <td>
+                                {% if banner.is_active %}
+                                    <span class="status status-confirmed">Faol</span>
+                                {% else %}
+                                    <span class="status status-rejected">Nofaol</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align:right;">
+                                <a href="{% url 'delete_banner' banner.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Haqiqatan ham bu bannerni o\'chirib tashlamoqchimisiz?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color:var(--muted);text-align:center;padding:2rem 0;">Hech qanday banner topilmadi.</p>
+    {% endif %}
+</div>
+{% endblock %}

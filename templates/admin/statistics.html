@@ -1,0 +1,80 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Statistika{% endblock %}
+{% block page_title %}Statistika{% endblock %}
+
+{% block content %}
+<style>
+    .year-section{margin-bottom:2.5rem;}
+    .year-label{
+        font-size:1.4rem;font-weight:800;margin-bottom:1rem;
+        background:linear-gradient(135deg,#0099ff,#00ccff);
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        display:inline-flex;align-items:center;gap:0.5rem;
+    }
+    .year-label i{font-size:1rem;-webkit-text-fill-color:#0099ff;}
+    .month-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;}
+    .month-card{
+        background:var(--glass);border:1px solid var(--border);border-radius:16px;
+        padding:1.5rem;text-decoration:none;color:var(--text);
+        transition:all 0.3s ease;position:relative;overflow:hidden;
+    }
+    .month-card:hover{
+        border-color:var(--blue);transform:translateY(-4px);
+        box-shadow:0 12px 30px rgba(0,153,255,0.15);
+    }
+    .month-card .month-icon{
+        width:48px;height:48px;border-radius:12px;
+        display:flex;align-items:center;justify-content:center;
+        background:rgba(0,153,255,0.1);color:var(--blue);
+        font-size:1.2rem;margin-bottom:1rem;
+    }
+    .month-card .month-name{font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;}
+    .month-card .month-stats{
+        display:flex;gap:0.75rem;font-size:0.78rem;color:var(--muted);
+    }
+    .month-card .month-stats span{display:flex;align-items:center;gap:0.25rem;}
+    .stat-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+    .stat-dot.green{background:#10b981;}
+    .stat-dot.red{background:#ff3333;}
+    .stat-dot.yellow{background:#f59e0b;}
+    .stat-dot.blue{background:#0099ff;}
+
+    .empty-state{
+        text-align:center;padding:4rem 2rem;color:var(--muted);
+    }
+    .empty-state i{font-size:3rem;margin-bottom:1rem;display:block;opacity:0.3;}
+</style>
+
+{% if year_data %}
+    {% for year, months in year_data.items %}
+    <div class="year-section">
+        <div class="year-label">
+            <i class="fa-solid fa-calendar-days"></i> {{ year }}
+        </div>
+        <div class="month-grid">
+            {% for m in months %}
+            <a href="{% url 'admin_statistics_month' year=year month=m.month %}" class="month-card">
+                <div class="month-icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div class="month-name">{{ m.month_name }}</div>
+                <div class="month-stats">
+                    <span><span class="stat-dot blue"></span> {{ m.total }} buyurtma</span>
+                    <span><span class="stat-dot green"></span> {{ m.confirmed }} qabul</span>
+                    <span><span class="stat-dot red"></span> {{ m.rejected }} rad</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-chart-line"></i>
+        <h3 style="color:var(--text);margin-bottom:0.5rem;">Hali buyurtmalar yo'q</h3>
+        <p>Statistika buyurtmalar paydo bo'lgandan keyin ko'rinadi.</p>
+    </div>
+{% endif %}
+{% endblock %}

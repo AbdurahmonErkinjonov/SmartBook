@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Mahsulotlar Katalogi
+{% endblock %}
+
+{% block content %}
+<!-- Top Banner Carousel added by Admin -->
+{% if active_banners %}
+    <div class="banner-container" id="banner-carousel">
+        <div class="banner-wrapper">
+            {% for banner in active_banners %}
+                <div class="banner-slide-item {% if forloop.first %}active{% endif %}" style="background-image: url('{{ banner.image.url }}');">
+                    <div class="banner-slide-overlay"></div>
+                    <div class="banner-info">
+                        <h2 class="banner-title">{{ banner.title }}</h2>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Navigation Arrows -->
+        <button class="carousel-arrow prev" aria-label="Oldingi banner">&lt;</button>
+        <button class="carousel-arrow next" aria-label="Keyingi banner">&gt;</button>
+        
+        <!-- Indicators -->
+        <div class="carousel-indicators">
+            {% for banner in active_banners %}
+                <span class="indicator {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter0 }}"></span>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <!-- Default Premium Placeholder Banner if Admin hasn't added any active banner yet -->
+    <div class="banner-container">
+        <div class="banner-slide" style="background: linear-gradient(135deg, #0f1626 0%, #080c14 100%); border: 1px solid rgba(0, 153, 255, 0.2);">
+            <div class="banner-info">
+                <span class="lang-uz" style="color: var(--primary-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">SmartBook Aksiyalari</span>
+                <span class="lang-ru" style="color: var(--primary-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Акции SmartBook</span>
+                
+                <h2 class="banner-title" style="margin-top: 0.5rem;">Sifatli texnikalar kafolati bilan</h2>
+                
+                <a href="#products-section" class="btn btn-primary">
+                    <span class="lang-uz">Ko'rish</span>
+                    <span class="lang-ru">Смотреть</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Catalog Section -->
+<div id="products-section" style="margin-top: 2rem;">
+    
+    <!-- Top Categories Buttons (Horizontal and Thin) -->
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1.25rem; align-items: center;">
+        <!-- All products -->
+        <a href="{% url 'products_view' %}" class="btn {% if not selected_category_slug %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 20px;">
+            <i class="fa-solid fa-list-ul"></i>
+            <span class="lang-uz">Barcha Mahsulotlar</span>
+            <span class="lang-ru">Все Продукты</span>
+        </a>
+
+        <!-- Default Action / Sale Category -->
+        <a href="{% url 'products_category' 'aksiya' %}" class="btn {% if selected_category_slug == 'aksiya' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 20px; {% if selected_category_slug != 'aksiya' %}border-color: rgba(255, 51, 51, 0.4); color: var(--accent-red);{% endif %}">
+            <i class="fa-solid fa-tags"></i>
+            <span class="lang-uz">Aksiyadagilar</span>
+            <span class="lang-ru">Акции</span>
+        </a>
+
+        <!-- Admin categories list -->
+        {% for cat in categories %}
+            <a href="{% url 'products_category' cat.slug %}" class="btn {% if selected_category_slug == cat.slug %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 20px;">
+                <i class="fa-solid fa-microchip"></i>
+                <span class="lang-uz">{{ cat.name_uz }}</span>
+                <span class="lang-ru">{{ cat.name_ru }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Products List Grid (Full Width) -->
+    <div style="width: 100%;">
+        <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 1.5rem; border-left: 4px solid var(--primary-blue); padding-left: 0.75rem;">
+            {{ selected_category_name }}
+        </h2>
+        
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                    <div class="product-card">
+                        {% if product.is_sale %}
+                            <div class="product-sale-badge">SALE</div>
+                        {% endif %}
+                        <div class="product-img-wrapper">
+                            <img src="{{ product.image.url }}" alt="{{ product.name_uz }}" class="product-img">
+                        </div>
+                        <h3 class="product-title lang-uz">{{ product.name_uz }}</h3>
+                        <h3 class="product-title lang-ru">{{ product.name_ru }}</h3>
+                        <div class="product-price">{{ product.price|floatformat:0 }} UZS</div>
+                        <div class="product-actions">
+                            <button class="btn btn-primary btn-add-cart-trigger" data-id="{{ product.id }}">
+                                <i class="fa-solid fa-basket-shopping"></i>
+                                <span class="lang-uz">Savatga</span>
+                                <span class="lang-ru">В корзину</span>
+                            </button>
+                            <button class="btn btn-outline btn-detail-trigger" data-id="{{ product.id }}">
+                                <span class="lang-uz">Batafsil</span>
+                                <span class="lang-ru">Детали</span>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="glass-card" style="text-align: center; padding: 5rem 2rem;">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1.5rem; display: block;"></i>
+                <p class="lang-uz" style="color: var(--text-muted); font-size: 1.15rem;">Ushbu ruknda hozircha mahsulotlar yo'q.</p>
+                <p class="lang-ru" style="color: var(--text-muted); font-size: 1.15rem;">В этой категории пока нет товаров.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Carousel Container */
+#banner-carousel {
+    position: relative;
+    overflow: hidden;
+}
+.banner-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+.banner-slide-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    padding: 4rem;
+}
+.banner-slide-item.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+}
+.banner-slide-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.45) 60%, rgba(8, 12, 20, 0.15) 100%);
+    z-index: 1;
+}
+.banner-slide-item .banner-info {
+    position: relative;
+    z-index: 2;
+    max-width: 550px;
+}
+
+/* Arrows styling */
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(15, 22, 38, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 1.25rem;
+    font-weight: bold;
+    outline: none;
+}
+.carousel-arrow:hover {
+    background: var(--primary-blue);
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 15px rgba(0, 153, 255, 0.5);
+    transform: translateY(-50%) scale(1.08);
+}
+.carousel-arrow:active {
+    transform: translateY(-50%) scale(0.95);
+}
+.carousel-arrow.prev {
+    left: 1.5rem;
+}
+.carousel-arrow.next {
+    right: 1.5rem;
+}
+
+/* Indicators */
+.carousel-indicators {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10;
+}
+.carousel-indicators .indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.carousel-indicators .indicator.active {
+    background: var(--primary-blue);
+    width: 24px;
+    border-radius: 4px;
+    box-shadow: 0 0 8px rgba(0, 153, 255, 0.6);
+}
+
+/* Mobile responsive padding */
+@media (max-width: 768px) {
+    .banner-slide-item {
+        padding: 2.5rem;
+    }
+    .banner-title {
+        font-size: 1.8rem;
+    }
+    .carousel-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+    .carousel-arrow.prev {
+        left: 0.75rem;
+    }
+    .carousel-arrow.next {
+        right: 0.75rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const carousel = document.getElementById("banner-carousel");
+    if (!carousel) return;
+
+    const slides = carousel.querySelectorAll(".banner-slide-item");
+    const indicators = carousel.querySelectorAll(".carousel-indicators .indicator");
+    const prevBtn = carousel.querySelector(".carousel-arrow.prev");
+    const nextBtn = carousel.querySelector(".carousel-arrow.next");
+    
+    if (slides.length <= 1) {
+        if (prevBtn) prevBtn.style.display = "none";
+        if (nextBtn) nextBtn.style.display = "none";
+        const indContainer = carousel.querySelector(".carousel-indicators");
+        if (indContainer) indContainer.style.display = "none";
+        return;
+    }
+
+    let currentIndex = 0;
+    let slideInterval;
+
+    function showSlide(index) {
+        if (index >= slides.length) index = 0;
+        if (index < 0) index = slides.length - 1;
+
+        slides[currentIndex].classList.remove("active");
+        if (indicators.length > 0) indicators[currentIndex].classList.remove("active");
+
+        currentIndex = index;
+
+        slides[currentIndex].classList.add("active");
+        if (indicators.length > 0) indicators[currentIndex].classList.add("active");
+    }
+
+    function nextSlide() {
+        showSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+        showSlide(currentIndex - 1);
+    }
+
+    function startAutoSlide() {
+        clearInterval(slideInterval);
+        slideInterval = setInterval(nextSlide, 3000); // Har 3 soniyada almashadi
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            nextSlide();
+            startAutoSlide();
+        });
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            prevSlide();
+            startAutoSlide();
+        });
+    }
+
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener("click", function(e) {
+            e.stopPropagation();
+            showSlide(index);
+            startAutoSlide();
+        });
+    });
+
+    carousel.addEventListener("mouseenter", function() {
+        clearInterval(slideInterval);
+    });
+
+    carousel.addEventListener("mouseleave", function() {
+        startAutoSlide();
+    });
+
+    startAutoSlide();
+});
+</script>
+{% endblock %}

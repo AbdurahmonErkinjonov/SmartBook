@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}SmartBook Admin - Kategoriyalar{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; color: var(--primary-blue);">
+            <i class="fa-solid fa-folder-tree"></i> Kategoriyalar boshqaruvi
+        </h2>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Add Category Form -->
+    <div class="glass-card" style="margin-bottom: 3rem;">
+        <h3 style="font-weight: 700; font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--primary-blue);">Yangi kategoriya qo'shish</h3>
+        <form action="{% url 'admin_categories' %}" method="POST" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Nomlanishi (UZ) <span style="color:var(--accent-red)">*</span></label>
+                    <input type="text" name="name_uz" required placeholder="Masalan: Noutbuklar" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">Nomlanishi (RU) <span style="color:var(--accent-red)">*</span></label>
+                    <input type="text" name="name_ru" required placeholder="Masalan: Ноутбуки" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; outline: none;">
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Qo'shish
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Categories Table -->
+    <div class="glass-card" style="padding: 0; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-glass);">
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">#</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Kategoriya (UZ)</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Kategoriya (RU)</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700;">Slug (Havola)</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 700; text-align: right;">Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if categories %}
+                    {% for cat in categories %}
+                        <tr style="border-bottom: 1px solid var(--border-glass);">
+                            <td style="padding: 1rem; font-weight: 700;">{{ forloop.counter }}</td>
+                            <td style="padding: 1rem; font-weight: 600;">{{ cat.name_uz }}</td>
+                            <td style="padding: 1rem; font-weight: 600;">{{ cat.name_ru }}</td>
+                            <td style="padding: 1rem; font-family: monospace; color: var(--primary-blue);">{{ cat.slug }}</td>
+                            <td style="padding: 1rem; text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                                <a href="{% url 'edit_category' cat.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-color: rgba(0, 153, 255, 0.3); color: var(--primary-blue);">
+                                    <i class="fa-solid fa-pen"></i> Tahrirlash
+                                </a>
+                                <a href="{% url 'delete_category' cat.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-color: rgba(255, 51, 51, 0.3); color: var(--accent-red);" onclick="return confirm('Kategoriyani o\'chirish uning ichidagi barcha mahsulotlarni o\'chirib yuboradi! Davom etasizmi?')">
+                                    <i class="fa-solid fa-trash-can"></i> O'chirish
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted);">Kategoriyalar mavjud emas.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

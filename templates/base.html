@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartBook{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet.js for Interactive Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom Theme Styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+
+<body class="lang-uz">
+    <!-- Page Preloader -->
+    <div id="page-loader" class="page-loader">
+        <div class="loader-content">
+            <img src="{% static 'img/logo.png' %}" alt="SmartBook Logo" class="loader-logo">
+            <div class="loader-spinner"></div>
+        </div>
+    </div>
+
+    <div class="glowing-bg-blue"></div>
+    <div class="glowing-bg-red"></div>
+
+    <!-- Alert Notifications -->
+    <div class="django-messages">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i
+                class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-xmark{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="django-messages"></div>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <a href="{% url 'home' %}" class="navbar-brand" aria-label="SmartBook home">
+            <!-- Replaceable logo image: put your logo at static/img/logo.png -->
+            <img src="{% static 'img/logo.png' %}" alt="" class="navbar-logo" />
+        </a>
+
+        <ul class="nav-links">
+            <li>
+                <a href="{% url 'home' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <span class="lang-uz">Bosh sahifa</span>
+                    <span class="lang-ru">Главная</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'products_view' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'products_view' or request.resolver_match.url_name == 'products_category' %}active{% endif %}">
+                    <span class="lang-uz">Mahsulotlar</span>
+                    <span class="lang-ru">Продукты</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cart_view' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'cart_view' %}active{% endif %}">
+                    <span class="lang-uz">Savatcham</span>
+                    <span class="lang-ru">Корзина</span>
+                    <span id="navbar-cart-count" class="badge"
+                        style="background: var(--accent-red); color: white; padding: 0.15rem 0.4rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-left: 0.25rem; {% if not cart_count %}display: none;{% endif %}">{{
+                        cart_count }}</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-right">
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <a href="tel:+998947231616" class="phone-link" style="padding: 0.3rem 0.75rem; font-size: 0.85rem; border-radius: 20px;">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+998 94 723 16 16</span>
+                </a>
+                <a href="tel:+998931699003" class="phone-link" style="padding: 0.3rem 0.75rem; font-size: 0.85rem; border-radius: 20px;">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+998 93 169-90-03</span>
+                </a>
+            </div>
+            <button id="lang-toggle-btn" class="lang-btn">RU</button>
+            {% if request.session.is_admin_logged_in %}
+            <a href="{% url 'admin_dashboard' %}" class="lang-btn"
+                style="border-color: var(--accent-red); color: var(--accent-red); margin-left: 0.5rem; text-decoration: none;">
+                <i class="fa-solid fa-shield-halved"></i> Admin
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Content Block -->
+    <main style="min-height: 80vh; padding: 3rem 2rem; max-width: 1200px; margin: 0 auto;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer
+        style="border-top: 1px solid var(--border-glass); padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+        <p>&copy; 2026 SmartBook Computer Shop. <span class="lang-uz">Barcha huquqlar himoyalangan.</span><span
+                class="lang-ru">Все права защищены.</span></p>
+    </footer>
+
+    <!-- MODAL 1: Product Details Modal -->
+    <div id="product-detail-modal" class="modal">
+        <div class="modal-content glass-card">
+            <span id="close-detail-modal" class="close-modal">&times;</span>
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1rem;">
+                <div
+                    style="flex: 1; min-width: 200px; display: flex; align-items: center; justify-content: center; background: #080c14; border-radius: 12px; padding: 1rem; border: 1px solid var(--border-glass);">
+                    <img id="modal-img" src="" alt="Product Image"
+                        style="max-width: 100%; max-height: 250px; object-fit: contain;">
+                </div>
+                <div style="flex: 1.5; min-width: 250px;">
+                    <h2 id="modal-title-uz" class="lang-uz" style="font-weight: 700; margin-bottom: 0.5rem;"></h2>
+                    <h2 id="modal-title-ru" class="lang-ru" style="font-weight: 700; margin-bottom: 0.5rem;"></h2>
+                    <div id="modal-price"
+                        style="font-size: 1.5rem; font-weight: 800; color: var(--primary-blue); margin-bottom: 1rem;">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="color: var(--text-muted); margin-bottom: 0.25rem;"><span
+                                class="lang-uz">Tavsif:</span><span class="lang-ru">Описание:</span></h4>
+                        <p id="modal-desc-uz" class="lang-uz"
+                            style="color: #d1d5db; font-size: 0.95rem; white-space: pre-line;"></p>
+                        <p id="modal-desc-ru" class="lang-ru"
+                            style="color: #d1d5db; font-size: 0.95rem; white-space: pre-line;"></p>
+                    </div>
+                    <button id="modal-add-to-cart-btn" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-solid fa-cart-plus"></i>
+                        <span class="lang-uz">Savatchaga qo'shish</span>
+                        <span class="lang-ru">В корзину</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Product Quantity Request Modal -->
+    <div id="cart-qty-modal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 400px; text-align: center;">
+            <span id="close-qty-modal" class="close-modal">&times;</span>
+            <h3 style="font-weight: 700; margin-bottom: 1rem; margin-top: 1rem;">
+                <span class="lang-uz">Nechta qo'shmoqchisiz?</span>
+                <span class="lang-ru">Сколько добавить?</span>
+            </h3>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 1.25rem;"
+                    onclick="document.getElementById('cart-qty-input').stepDown()">-</button>
+                <input type="number" id="cart-qty-input" value="1" min="1" max="100"
+                    style="background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.5rem; text-align: center; width: 80px; font-size: 1.25rem; font-weight: 700; font-family: inherit;">
+                <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 1.25rem;"
+                    onclick="document.getElementById('cart-qty-input').stepUp()">+</button>
+            </div>
+            <button id="confirm-qty-btn" class="btn btn-primary" style="width: 100%;">
+                <span class="lang-uz">Qo'shish</span>
+                <span class="lang-ru">Добавить</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaflet Map Library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Custom scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- Page Transition Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const loader = document.getElementById("page-loader");
+
+            // Fade out preloader once DOM is loaded
+            if (loader) {
+                setTimeout(() => {
+                    loader.classList.add("fade-out");
+                }, 200);
+            }
+
+            // Fade in preloader before leaving the page
+            document.querySelectorAll("a").forEach(link => {
+                const href = link.getAttribute("href");
+                const target = link.getAttribute("target");
+
+                if (
+                    href &&
+                    !href.startsWith("#") &&
+                    !href.startsWith("javascript:") &&
+                    !href.startsWith("tel:") &&
+                    !href.startsWith("mailto:") &&
+                    target !== "_blank"
+                ) {
+                    link.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        if (loader) {
+                            loader.classList.remove("fade-out");
+                        }
+                        setTimeout(() => {
+                            window.location.href = href;
+                        }, 400); // Wait for the transition to finish
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

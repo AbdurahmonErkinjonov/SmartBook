@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Savatcham
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 2rem; border-left: 4px solid var(--primary-blue); padding-left: 0.75rem;">
+        <span class="lang-uz">Xarid Savatchasi</span>
+        <span class="lang-ru">Корзина покупок</span>
+    </h2>
+
+    {% if cart_items %}
+        <!-- Cart Items List -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 3rem;">
+            {% for item in cart_items %}
+                <div class="glass-card cart-item-row" id="cart-item-{{ item.product.id }}" style="display: flex; gap: 1.5rem; align-items: center; padding: 1.5rem; flex-wrap: wrap;">
+                    <!-- Product Image -->
+                    <div style="width: 80px; height: 80px; background: #080c14; border: 1px solid var(--border-glass); border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0.25rem;">
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name_uz }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
+                    
+                    <!-- Product Details -->
+                    <div style="flex: 2; min-width: 200px;">
+                        <h3 class="lang-uz" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">{{ item.product.name_uz }}</h3>
+                        <h3 class="lang-ru" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">{{ item.product.name_ru }}</h3>
+                        <p style="color: var(--primary-blue); font-weight: 700;">{{ item.product.price|floatformat:0 }} UZS</p>
+                    </div>
+
+                    <!-- Quantity Adjuster -->
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <button class="btn btn-outline" style="padding: 0.35rem 0.75rem;" onclick="updateCartItem('{{ item.product.id }}', 'decrease')">-</button>
+                        <span id="qty-text-{{ item.product.id }}" style="font-size: 1.1rem; font-weight: 700; width: 30px; text-align: center;">{{ item.quantity }}</span>
+                        <button class="btn btn-outline" style="padding: 0.35rem 0.75rem;" onclick="updateCartItem('{{ item.product.id }}', 'increase')">+</button>
+                    </div>
+
+                    <!-- Subtotal Price -->
+                    <div style="min-width: 120px; text-align: right;">
+                        <span id="subtotal-text-{{ item.product.id }}" style="font-weight: 800; font-size: 1.15rem; color: var(--text-white);">{{ item.item_total|floatformat:0 }} UZS</span>
+                    </div>
+
+                    <!-- Remove Button -->
+                    <div>
+                        <button class="btn btn-outline" style="border-color: rgba(255, 51, 51, 0.3); color: var(--accent-red); padding: 0.5rem 0.75rem;" onclick="updateCartItem('{{ item.product.id }}', 'remove')">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Cart Total Summary -->
+        <div class="glass-card" style="padding: 2rem; border-color: rgba(0, 153, 255, 0.2); margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div>
+                <h4 class="lang-uz" style="color: var(--text-muted); font-weight: 600;">Jami Summa:</h4>
+                <h4 class="lang-ru" style="color: var(--text-muted); font-weight: 600;">Итоговая Сумма:</h4>
+                <span id="cart-grand-total" style="font-size: 2rem; font-weight: 800; color: var(--primary-blue);">{{ total_price|floatformat:0 }} UZS</span>
+            </div>
+            
+            <button id="order-all-btn" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.9rem 2rem;">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span class="lang-uz">Barchasiga buyurtma berish</span>
+                <span class="lang-ru">Оформить заказ на всё</span>
+            </button>
+        </div>
+
+        <!-- Checkout Credentials Dialog (Name and Telegram username) -->
+        <div id="credentials-modal" class="modal">
+            <div class="modal-content glass-card" style="max-width: 450px;">
+                <span id="close-credentials-modal" class="close-modal">&times;</span>
+                <h3 style="font-weight: 800; font-size: 1.4rem; margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 0.75rem; color: var(--primary-blue);">
+                    <span class="lang-uz">Buyurtma berish</span>
+                    <span class="lang-ru">Оформление заказа</span>
+                </h3>
+                
+                <form action="{% url 'verify_username' %}" method="POST" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                    {% csrf_token %}
+                    <div>
+                        <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">
+                            <span class="lang-uz">Ismingiz</span>
+                            <span class="lang-ru">Ваше Имя</span>
+                        </label>
+                        <input type="text" name="name" required placeholder="Ism familiyangizni kiriting" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition-smooth);">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">
+                            <span class="lang-uz">Telegram Username</span>
+                            <span class="lang-ru">Telegram Юзернейм</span>
+                        </label>
+                        <div style="position: relative;">
+                            <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700;">@</span>
+                            <input type="text" name="username" required placeholder="username" style="width: 100%; background: var(--bg-dark); border: 1px solid var(--border-glass); border-radius: 8px; color: white; padding: 0.75rem 1rem 0.75rem 2rem; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition-smooth);">
+                        </div>
+                        <p class="lang-uz" style="font-size: 0.8rem; color: var(--accent-red); margin-top: 0.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Kodni olish uchun telegram botimizni (@{{ TELEGRAM_BOT_USERNAME }}) start qilgan bo'lishingiz shart!</p>
+                        <p class="lang-ru" style="font-size: 0.8rem; color: var(--accent-red); margin-top: 0.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Чтобы получить код, вы должны запустить наш телеграм-бот (@{{ TELEGRAM_BOT_USERNAME }})!</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; font-size: 1.05rem;">
+                        <span class="lang-uz">Tasdiqlash va Kod yuborish</span>
+                        <span class="lang-ru">Подтвердить и отправить код</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Empty Cart -->
+        <div class="glass-card" style="text-align: center; padding: 5rem 2rem;">
+            <i class="fa-solid fa-basket-shopping" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1.5rem; display: block;"></i>
+            <h3 class="lang-uz" style="font-weight: 700; margin-bottom: 0.5rem;">Savat bo'sh</h3>
+            <h3 class="lang-ru" style="font-weight: 700; margin-bottom: 0.5rem;">Корзина пуста</h3>
+            <p class="lang-uz" style="color: var(--text-muted); margin-bottom: 2rem;">Do'konimizdan mahsulotlarni tanlang va savatga qo'shing.</p>
+            <p class="lang-ru" style="color: var(--text-muted); margin-bottom: 2rem;">Выберите товары в нашем магазине и добавьте их в корзину.</p>
+            <a href="{% url 'products_view' %}" class="btn btn-primary">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="lang-uz">Katalogga qaytish</span>
+                <span class="lang-ru">Вернуться в каталог</span>
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- AJAX Script for live updating -->
+<script>
+async function updateCartItem(productId, action) {
+    try {
+        const response = await fetch('/cart/update/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                action: action
+            })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            if (action === 'remove' || (action === 'decrease' && document.getElementById('qty-text-' + productId).innerText == 1)) {
+                // Fade out row and remove
+                const row = document.getElementById('cart-item-' + productId);
+                row.style.transition = 'all 0.4s ease';
+                row.style.opacity = '0';
+                row.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    row.remove();
+                    if (document.querySelectorAll('.cart-item-row').length === 0) {
+                        window.location.reload(); // Reload to show empty cart view
+                    }
+                }, 400);
+            } else {
+                // Update specific item details
+                const item = data.items.find(i => i.product_id == productId);
+                if (item) {
+                    document.getElementById('qty-text-' + productId).innerText = item.quantity;
+                    document.getElementById('subtotal-text-' + productId).innerText = formatPrice(item.item_total) + " UZS";
+                }
+            }
+            
+            // Update totals
+            document.getElementById('cart-grand-total').innerText = formatPrice(data.cart_total) + " UZS";
+            const badge = document.getElementById('navbar-cart-count');
+            if (badge) {
+                badge.innerText = data.cart_count;
+                if (data.cart_count === 0) badge.style.display = 'none';
+            }
+        }
+    } catch (error) {
+        console.error("Cart update error:", error);
+    }
+}
+
+// Credentials modal popup
+const credModal = document.getElementById('credentials-modal');
+const openCredBtn = document.getElementById('order-all-btn');
+const closeCredBtn = document.getElementById('close-credentials-modal');
+
+if (openCredBtn && credModal) {
+    openCredBtn.addEventListener('click', () => {
+        credModal.classList.add('active');
+    });
+}
+if (closeCredBtn && credModal) {
+    closeCredBtn.addEventListener('click', () => {
+        credModal.classList.remove('active');
+    });
+}
+if (credModal) {
+    credModal.addEventListener('click', (e) => {
+        if (e.target === credModal) {
+            credModal.classList.remove('active');
+        }
+    });
+}
+</script>
+{% endblock %}

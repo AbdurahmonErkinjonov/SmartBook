@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Mahsulotlar Katalogi
+{% endblock %}
+
+{% block content %}
+<!-- Top Banner added by Admin -->
+{% if active_banner %}
+    <div class="banner-container">
+        <div class="banner-slide" style="background-image: url('{{ active_banner.image.url }}');">
+            <div class="banner-info">
+                <h2 class="banner-title">{{ active_banner.title }}</h2>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <!-- Default Premium Placeholder Banner if Admin hasn't added any active banner yet -->
+    <div class="banner-container">
+        <div class="banner-slide" style="background: linear-gradient(135deg, #0f1626 0%, #080c14 100%); border: 1px solid rgba(0, 153, 255, 0.2);">
+            <div class="banner-info">
+                <span class="lang-uz" style="color: var(--primary-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">SmartBook Aksiyalari</span>
+                <span class="lang-ru" style="color: var(--primary-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Акции SmartBook</span>
+                
+                <h2 class="banner-title" style="margin-top: 0.5rem;">Sifatli texnikalar kafolati bilan</h2>
+                
+                <a href="#products-section" class="btn btn-primary">
+                    <span class="lang-uz">Ko'rish</span>
+                    <span class="lang-ru">Смотреть</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Catalog Section -->
+<div id="products-section" style="margin-top: 2rem;">
+    
+    <!-- Top Categories Buttons (Horizontal and Thin) -->
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1.25rem; align-items: center;">
+        <!-- All products -->
+        <a href="{% url 'products_view' %}" class="btn {% if not selected_category_slug %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 20px;">
+            <i class="fa-solid fa-list-ul"></i>
+            <span class="lang-uz">Barcha Mahsulotlar</span>
+            <span class="lang-ru">Все Продукты</span>
+        </a>
+
+        <!-- Default Action / Sale Category -->
+        <a href="{% url 'products_category' 'aksiya' %}" class="btn {% if selected_category_slug == 'aksiya' %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 20px; {% if selected_category_slug != 'aksiya' %}border-color: rgba(255, 51, 51, 0.4); color: var(--accent-red);{% endif %}">
+            <i class="fa-solid fa-tags"></i>
+            <span class="lang-uz">Aksiyadagilar</span>
+            <span class="lang-ru">Акции</span>
+        </a>
+
+        <!-- Admin categories list -->
+        {% for cat in categories %}
+            <a href="{% url 'products_category' cat.slug %}" class="btn {% if selected_category_slug == cat.slug %}btn-primary{% else %}btn-outline{% endif %}" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 20px;">
+                <i class="fa-solid fa-microchip"></i>
+                <span class="lang-uz">{{ cat.name_uz }}</span>
+                <span class="lang-ru">{{ cat.name_ru }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Products List Grid (Full Width) -->
+    <div style="width: 100%;">
+        <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 1.5rem; border-left: 4px solid var(--primary-blue); padding-left: 0.75rem;">
+            {{ selected_category_name }}
+        </h2>
+        
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                    <div class="product-card">
+                        {% if product.is_sale %}
+                            <div class="product-sale-badge">SALE</div>
+                        {% endif %}
+                        <div class="product-img-wrapper">
+                            <img src="{{ product.image.url }}" alt="{{ product.name_uz }}" class="product-img">
+                        </div>
+                        <h3 class="product-title lang-uz">{{ product.name_uz }}</h3>
+                        <h3 class="product-title lang-ru">{{ product.name_ru }}</h3>
+                        <div class="product-price">{{ product.price|floatformat:0 }} UZS</div>
+                        <div class="product-actions">
+                            <button class="btn btn-primary btn-add-cart-trigger" data-id="{{ product.id }}">
+                                <i class="fa-solid fa-basket-shopping"></i>
+                                <span class="lang-uz">Savatga</span>
+                                <span class="lang-ru">В корзину</span>
+                            </button>
+                            <button class="btn btn-outline btn-detail-trigger" data-id="{{ product.id }}">
+                                <span class="lang-uz">Batafsil</span>
+                                <span class="lang-ru">Детали</span>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="glass-card" style="text-align: center; padding: 5rem 2rem;">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1.5rem; display: block;"></i>
+                <p class="lang-uz" style="color: var(--text-muted); font-size: 1.15rem;">Ushbu ruknda hozircha mahsulotlar yo'q.</p>
+                <p class="lang-ru" style="color: var(--text-muted); font-size: 1.15rem;">В этой категории пока нет товаров.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

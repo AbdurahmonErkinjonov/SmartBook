@@ -1,0 +1,318 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutish – SmartBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #080c14;
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+        .blob-blue {
+            width: 500px; height: 500px;
+            background: rgba(0, 153, 255, 0.12);
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+        .blob-red {
+            width: 400px; height: 400px;
+            background: rgba(255, 51, 51, 0.1);
+            bottom: -100px; right: -100px;
+            animation-delay: -4s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 20px) scale(1.05); }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(15, 22, 38, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-circle {
+            position: relative;
+            width: 80px; height: 80px;
+            margin: 0 auto 2rem;
+        }
+        .icon-circle .bg {
+            width: 100%; height: 100%;
+            border: 4px solid rgba(0, 153, 255, 0.1);
+            border-radius: 50%;
+        }
+        .spinner .bg {
+            border-left-color: #0099ff;
+            animation: spin 1.2s linear infinite;
+        }
+        .icon-circle .icon {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: #0099ff;
+        }
+        .spinner .icon {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(135deg, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 153, 255, 0.1);
+            border: 1px solid rgba(0, 153, 255, 0.2);
+            border-radius: 20px;
+            color: #0099ff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn-request {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.95rem 2rem;
+            background: linear-gradient(135deg, #0099ff, #0066cc);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            justify-content: center;
+        }
+        .btn-request:hover {
+            background: linear-gradient(135deg, #00aaff, #0077dd);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 153, 255, 0.3);
+        }
+        .btn-request:active {
+            transform: translateY(0);
+        }
+        .btn-request:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card-footer {
+            margin-top: 2rem;
+            font-size: 0.78rem;
+            color: #374151;
+        }
+        .card-footer a {
+            color: #4b5563;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-footer a:hover { color: #9ca3af; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="blob blob-blue"></div>
+    <div class="blob blob-red"></div>
+
+    <div class="login-card">
+        <!-- Step 1: So'rov yuborish tugmasi -->
+        <div id="step-send">
+            <div class="icon-circle">
+                <div class="bg"></div>
+                <div class="icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+
+            <h1>Admin Panelga Kirish</h1>
+            <p class="subtitle">Admin panelga kirish uchun ruxsat kerak. Quyidagi tugmani bosganingizda so'rov Telegram adminiga yuboriladi.</p>
+
+            <button id="btn-send-request" class="btn-request" onclick="sendRequest()">
+                <i class="fa-solid fa-paper-plane"></i>
+                So'rov yuborish
+            </button>
+        </div>
+
+        <!-- Step 2: Kutish holati -->
+        <div id="step-waiting" class="hidden">
+            <div class="icon-circle spinner">
+                <div class="bg"></div>
+                <div class="icon">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+            </div>
+
+            <h1>Tasdiqlash kutilmoqda</h1>
+            <p class="subtitle">So'rov Telegram adminiga yuborildi. Iltimos, ruxsat berishini kuting...</p>
+
+            <div class="status-badge">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span>So'rov holati tekshirilmoqda</span>
+            </div>
+        </div>
+
+        <!-- Xato holati -->
+        <div id="step-error" class="hidden">
+            <div class="icon-circle">
+                <div class="bg" style="border-color: rgba(255, 51, 51, 0.2);"></div>
+                <div class="icon" style="color: #ff3333;">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+            </div>
+
+            <h1>Xatolik yuz berdi</h1>
+            <p id="error-msg" class="subtitle"></p>
+
+            <button class="btn-request" onclick="sendRequest()" style="background: linear-gradient(135deg, #ff3333, #cc0000);">
+                <i class="fa-solid fa-rotate-right"></i>
+                Qaytadan urinish
+            </button>
+        </div>
+
+        <div class="card-footer" style="margin-top:2rem;">
+            <a href="/" style="margin-right: 1rem;">← Asosiy saytga qaytish</a>
+            <a href="/smart723BOOK1616/reset-request/" style="color: #ff6b6b;">Qaytadan so'rov yuborish</a>
+        </div>
+    </div>
+
+    <script>
+        function showStep(step) {
+            document.getElementById('step-send').classList.add('hidden');
+            document.getElementById('step-waiting').classList.add('hidden');
+            document.getElementById('step-error').classList.add('hidden');
+            document.getElementById('step-' + step).classList.remove('hidden');
+        }
+
+        function sendRequest() {
+            var btn = document.getElementById('btn-send-request');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Yuborilmoqda...';
+            }
+
+            fetch('/smart723BOOK1616/send-request/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.ok) {
+                    if (data.status === 'approved') {
+                        window.location.reload();
+                    } else {
+                        showStep('waiting');
+                        startPolling();
+                    }
+                } else {
+                    var msg = 'Xatolik yuz berdi.';
+                    if (data.error === 'blocked') {
+                        msg = 'Ko\'p xato urinishlar tufayli bloklangansiz. Iltimos, ' + data.minutes + ' daqiqadan so\'ng urinib ko\'ring.';
+                    }
+                    document.getElementById('error-msg').textContent = msg;
+                    showStep('error');
+                }
+            })
+            .catch(function() {
+                document.getElementById('error-msg').textContent = 'Tarmoq xatosi. Internetga ulanishni tekshiring.';
+                showStep('error');
+            });
+        }
+
+        function getCookie(name) {
+            var v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            return v ? v.pop() : '';
+        }
+
+        function startPolling() {
+            setTimeout(checkStatus, 2000);
+        }
+
+        function checkStatus() {
+            fetch('/smart723BOOK1616/check-status/')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.status === 'approved' || data.status === 'rejected') {
+                        window.location.reload();
+                    } else {
+                        setTimeout(checkStatus, 3000);
+                    }
+                })
+                .catch(function() {
+                    setTimeout(checkStatus, 3000);
+                });
+        }
+
+        // Agar allaqachon so'rov yuborilgan bo'lsa (session da access_id bor)
+        {% if request_pending %}
+            showStep('waiting');
+            startPolling();
+        {% endif %}
+    </script>
+</body>
+</html>

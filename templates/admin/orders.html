@@ -1,0 +1,106 @@
+{% extends 'admin/admin_base.html' %}
+{% block title %}Buyurtmalar boshqaruvi{% endblock %}
+{% block page_title %}Buyurtmalar boshqaruvi{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="section-header">
+        <span class="section-title"><i class="fa-solid fa-bag-shopping" style="color:var(--blue);margin-right:6px;"></i>Buyurtmalar ro'yxati</span>
+    </div>
+    {% if orders %}
+        <div style="overflow-x:auto;">
+            <table style="min-width:900px;">
+                <thead>
+                    <tr>
+                        <th style="width:120px;">Buyurtma #</th>
+                        <th>Mijoz</th>
+                        <th>Mahsulotlar</th>
+                        <th>Jami Narxi</th>
+                        <th>Tolov / Manzil</th>
+                        <th style="width:120px;">Holati</th>
+                        <th style="width:160px;text-align:right;">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td style="font-weight:700;font-size:0.85rem;">
+                                #{{ order.order_number }}
+                                <div style="font-size:0.75rem;color:var(--muted);font-weight:normal;margin-top:0.2rem;">
+                                    {{ order.created_at|date:"d.m.Y H:i" }}
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-weight:600;">{{ order.full_name }}</div>
+                                <div style="font-size:0.8rem;color:var(--blue);">
+                                    <i class="fa-brands fa-telegram"></i> @{{ order.telegram_username }}
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--muted);">
+                                    Tel: {{ order.phone1 }} {% if order.phone2 %}/ {{ order.phone2 }}{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <ul style="list-style:none;padding:0;margin:0;font-size:0.85rem;">
+                                    {% for item in order.items.all %}
+                                        <li style="margin-bottom:0.25rem;">
+                                            <span style="color:var(--blue);font-weight:600;">{{ item.quantity }}x</span> 
+                                            {{ item.product.name_uz|default:"O'chirilgan mahsulot" }}
+                                            <span style="color:var(--muted);font-size:0.75rem;">({{ item.price }} so'm)</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td style="font-weight:700;color:var(--text);">{{ order.total_price }} so'm</td>
+                            <td style="font-size:0.85rem;">
+                                <div style="margin-bottom:0.25rem;">
+                                    {% if order.payment_method == 'cash' %}
+                                        <span class="status status-pending" style="padding:0.1rem 0.4rem;font-size:0.7rem;">Naqd</span>
+                                    {% else %}
+                                        <span class="status status-confirmed" style="padding:0.1rem 0.4rem;font-size:0.7rem;">Karta</span>
+                                    {% endif %}
+                                </div>
+                                <div style="color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ order.address_text }}">
+                                    {{ order.address_text }}
+                                </div>
+                                {% if order.location_lat and order.location_lon %}
+                                    <div style="margin-top:0.25rem;">
+                                        <a href="https://www.google.com/maps?q={{ order.location_lat }},{{ order.location_lon }}" target="_blank" style="color:var(--blue);text-decoration:none;font-size:0.78rem;font-weight:600;">
+                                            <i class="fa-solid fa-map-location-dot"></i> Xaritada ko'rish
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <span class="status status-pending">Kutilmoqda</span>
+                                {% elif order.status == 'confirmed' %}
+                                    <span class="status status-confirmed">Tasdiqlandi</span>
+                                {% else %}
+                                    <span class="status status-rejected">Rad etildi</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align:right;">
+                                <div style="display:flex;gap:0.4rem;justify-content:flex-end;">
+                                    {% if order.status == 'pending' %}
+                                        <a href="{% url 'approve_order' order.pk %}" class="btn btn-success btn-sm" title="Tasdiqlash">
+                                            <i class="fa-solid fa-check"></i>
+                                        </a>
+                                        <a href="{% url 'reject_order' order.pk %}" class="btn btn-danger btn-sm" title="Rad etish">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </a>
+                                    {% endif %}
+                                    <a href="{% url 'delete_order' order.pk %}" class="btn btn-outline btn-sm" onclick="return confirm('Haqiqatan ham bu buyurtmani o\'chirib yubormoqchimisiz?');" title="O'chirish" style="color:var(--red);border-color:rgba(255,51,51,0.2);">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color:var(--muted);text-align:center;padding:3rem 0;">Hech qanday buyurtma topilmadi.</p>
+    {% endif %}
+</div>
+{% endblock %}

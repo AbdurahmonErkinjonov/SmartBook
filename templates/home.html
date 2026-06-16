@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Laptops & PC Parts Shop
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Showcase -->
+<div class="glass-card" style="display: flex; gap: 3rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4rem; padding: 3.5rem; border: 1px solid rgba(0, 153, 255, 0.15);">
+    <div style="flex: 1.2; min-width: 300px;">
+        <span class="lang-uz" style="color: var(--primary-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">SmartBook Kompyuter Markazi</span>
+        <span class="lang-ru" style="color: var(--primary-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Компьютерный Центр SmartBook</span>
+        
+        <h1 class="lang-uz" style="font-size: 3.5rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; background: linear-gradient(135deg, white 60%, var(--primary-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Zamonamizning eng kuchli noutbuklari</h1>
+        <h1 class="lang-ru" style="font-size: 3.5rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; background: linear-gradient(135deg, white 60%, var(--primary-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Самые мощные ноутбуки нашего времени</h1>
+        
+        <p class="lang-uz" style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">SmartBook do'konidan eng so'nggi rusumdagi noutbuklar, kuchli o'yin kompyuterlari va sifatli butlovchi qismlarni eng maqbul narxlarda xarid qiling.</p>
+        <p class="lang-ru" style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">Покупайте последние модели ноутбуков, мощные игровые компьютеры и качественные комплектующие в магазине SmartBook по лучшим ценам.</p>
+        
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'products_view' %}" class="btn btn-primary" style="font-size: 1.05rem; padding: 0.9rem 1.8rem;">
+                <i class="fa-solid fa-laptop"></i>
+                <span class="lang-uz">Mahsulotlarni ko'rish</span>
+                <span class="lang-ru">Смотреть продукты</span>
+            </a>
+            <a href="{% url 'products_category' 'aksiya' %}" class="btn btn-outline" style="font-size: 1.05rem; padding: 0.9rem 1.8rem; border-color: var(--accent-red); color: var(--accent-red);">
+                <i class="fa-solid fa-fire"></i>
+                <span class="lang-uz">Aksiyalar</span>
+                <span class="lang-ru">Акции</span>
+            </a>
+        </div>
+    </div>
+    <div style="flex: 0.8; min-width: 280px; display: flex; align-items: center; justify-content: center; position: relative;">
+        <!-- Laptop 3D Glow Illustration using SVG -->
+        <svg width="100%" height="300" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 25px rgba(0, 153, 255, 0.25)); animation: bounce 4s ease-in-out infinite;">
+            <path d="M30 30C30 24.4772 34.4772 20 40 20H160C165.523 20 170 24.4772 170 30V100H30V30Z" stroke="white" stroke-width="6" fill="#0b0f19" />
+            <path d="M10 100H190C190 100 190 115 180 115H20C10 115 10 100 10 100Z" fill="white" />
+            <rect x="25" y="100" width="150" height="4" fill="#888" />
+            <!-- Cyber Neon Display Grid inside SVG -->
+            <path d="M40 90L60 30M80 90L90 30M120 90L110 30M160 90L140 30" stroke="rgba(0,153,255,0.2)" stroke-width="2" />
+            <path d="M35 50H165M35 70H165" stroke="rgba(0,153,255,0.2)" stroke-width="2" />
+            <!-- Overlapping Squares logo icon inside screen -->
+            <rect x="75" y="42" width="30" height="30" fill="#0099ff" opacity="0.8" rx="2" />
+            <rect x="95" y="52" width="30" height="30" fill="#ff3333" opacity="0.8" rx="2" />
+        </svg>
+    </div>
+</div>
+
+<!-- Features Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 5rem;">
+    <div class="glass-card" style="padding: 2rem; border-color: rgba(255,255,255,0.05); text-align: center;">
+        <div style="background: rgba(0, 153, 255, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(0, 153, 255, 0.2);">
+            <i class="fa-solid fa-shield-halved" style="color: var(--primary-blue); font-size: 1.5rem;"></i>
+        </div>
+        <h3 class="lang-uz" style="font-weight: 700; margin-bottom: 0.75rem;">Ishonchli va Kafolatli</h3>
+        <h3 class="lang-ru" style="font-weight: 700; margin-bottom: 0.75rem;">Надежность и Гарантия</h3>
+        <p class="lang-uz" style="color: var(--text-muted); font-size: 0.95rem;">Barcha mahsulotlarimiz ishlab chiqaruvchi tomonidan rasmiy kafolatga ega.</p>
+        <p class="lang-ru" style="color: var(--text-muted); font-size: 0.95rem;">Все наши продукты имеют официальную гарантию от производителя.</p>
+    </div>
+    
+    <div class="glass-card" style="padding: 2rem; border-color: rgba(255,255,255,0.05); text-align: center;">
+        <div style="background: rgba(255, 51, 51, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(255, 51, 51, 0.2);">
+            <i class="fa-solid fa-truck-fast" style="color: var(--accent-red); font-size: 1.5rem;"></i>
+        </div>
+        <h3 class="lang-uz" style="font-weight: 700; margin-bottom: 0.75rem;">Tezkor Yetkazib Berish</h3>
+        <h3 class="lang-ru" style="font-weight: 700; margin-bottom: 0.75rem;">Быстрая Доставка</h3>
+        <p class="lang-uz" style="color: var(--text-muted); font-size: 0.95rem;">Buyurtmangiz tasdiqlangach, belgilangan manzilingizga tezda yetkaziladi.</p>
+        <p class="lang-ru" style="color: var(--text-muted); font-size: 0.95rem;">После подтверждения ваш заказ будет быстро доставлен по указанному адресу.</p>
+    </div>
+
+    <div class="glass-card" style="padding: 2rem; border-color: rgba(255,255,255,0.05); text-align: center;">
+        <div style="background: rgba(0, 153, 255, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(0, 153, 255, 0.2);">
+            <i class="fa-solid fa-comments" style="color: var(--primary-blue); font-size: 1.5rem;"></i>
+        </div>
+        <h3 class="lang-uz" style="font-weight: 700; margin-bottom: 0.75rem;">24/7 Telegram Aloqa</h3>
+        <h3 class="lang-ru" style="font-weight: 700; margin-bottom: 0.75rem;">Telegram Поддержка 24/7</h3>
+        <p class="lang-uz" style="color: var(--text-muted); font-size: 0.95rem;">Buyurtma kodi va yangiliklar avtomatik ravishda telegram botimiz orqali yuboriladi.</p>
+        <p class="lang-ru" style="color: var(--text-muted); font-size: 0.95rem;">Коды заказов и обновления автоматически отправляются через наш телеграм-бот.</p>
+    </div>
+</div>
+
+<!-- Newest Arrivals -->
+<div style="margin-bottom: 4rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+            <h2 class="lang-uz" style="font-size: 2rem; font-weight: 800;">Yangi Kelgan Mahsulotlar</h2>
+            <h2 class="lang-ru" style="font-size: 2rem; font-weight: 800;">Новые Поступления</h2>
+            <p class="lang-uz" style="color: var(--text-muted);">Eng so'nggi texnologiyalar siz uchun.</p>
+            <p class="lang-ru" style="color: var(--text-muted);">Последние технологии для вас.</p>
+        </div>
+        <a href="{% url 'products_view' %}" class="btn btn-outline" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">
+            <span class="lang-uz">Barchasi <i class="fa-solid fa-arrow-right" style="margin-left: 0.25rem;"></i></span>
+            <span class="lang-ru">Все <i class="fa-solid fa-arrow-right" style="margin-left: 0.25rem;"></i></span>
+        </a>
+    </div>
+
+    {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    {% if product.is_sale %}
+                        <div class="product-sale-badge">SALE</div>
+                    {% endif %}
+                    <div class="product-img-wrapper">
+                        <img src="{{ product.image.url }}" alt="{{ product.name_uz }}" class="product-img">
+                    </div>
+                    <h3 class="product-title lang-uz">{{ product.name_uz }}</h3>
+                    <h3 class="product-title lang-ru">{{ product.name_ru }}</h3>
+                    <div class="product-price">{{ product.price|floatformat:0 }} UZS</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary btn-add-cart-trigger" data-id="{{ product.id }}">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                            <span class="lang-uz">Savatga</span>
+                            <span class="lang-ru">В корзину</span>
+                        </button>
+                        <button class="btn btn-outline btn-detail-trigger" data-id="{{ product.id }}">
+                            <span class="lang-uz">Batafsil</span>
+                            <span class="lang-ru">Детали</span>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass-card" style="text-align: center; padding: 4rem;">
+            <i class="fa-solid fa-laptop-code" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+            <p class="lang-uz" style="color: var(--text-muted); font-size: 1.1rem;">Do'konda hozircha mahsulotlar mavjud emas.</p>
+            <p class="lang-ru" style="color: var(--text-muted); font-size: 1.1rem;">В магазине пока нет товаров.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+</style>
+{% endblock %}

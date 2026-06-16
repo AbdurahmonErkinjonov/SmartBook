@@ -1,0 +1,470 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google orqali kirish – SmartBook Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+        *, *::before, *::after {
+            margin: 0; padding: 0; box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #080c14;
+            color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Animated background blobs ── */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: 0;
+            animation: floatBlob 9s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .blob-blue {
+            width: 550px; height: 550px;
+            background: radial-gradient(circle, rgba(0,153,255,0.13), transparent 70%);
+            top: -140px; left: -140px;
+            animation-delay: 0s;
+        }
+        .blob-red {
+            width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(255,51,51,0.10), transparent 70%);
+            bottom: -120px; right: -120px;
+            animation-delay: -4.5s;
+        }
+        .blob-purple {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(139,92,246,0.08), transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -2s;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%       { transform: translate(25px, -20px) scale(1.04); }
+            66%       { transform: translate(-15px, 15px) scale(0.97); }
+        }
+
+        /* ── Floating particles ── */
+        .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(0,153,255,0.4);
+            border-radius: 50%;
+            animation: particleFloat linear infinite;
+        }
+        @keyframes particleFloat {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ── Card ── */
+        .login-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(13, 20, 35, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 28px;
+            padding: 3rem 2.75rem 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow:
+                0 0 0 1px rgba(0,153,255,0.05),
+                0 30px 80px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.06);
+            animation: cardSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            margin: 1rem;
+        }
+        @keyframes cardSlideUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ── Logo ── */
+        .logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .logo-wrap img {
+            height: 26px;
+            background: white;
+            border-radius: 6px;
+            padding: 2px 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* ── Icon ring ── */
+        .icon-ring {
+            width: 72px; height: 72px;
+            margin: 0 auto 1.75rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-ring-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 180deg, rgba(0,153,255,0.25), rgba(0,153,255,0.05), rgba(0,153,255,0.25));
+            animation: spin 4s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .icon-ring-inner {
+            position: relative;
+            z-index: 1;
+            width: 58px; height: 58px;
+            background: rgba(0,153,255,0.12);
+            border: 1px solid rgba(0,153,255,0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #38bdf8;
+        }
+
+        /* ── Headings ── */
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 30%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.3px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        /* ── Google provider badge ── */
+        .provider-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 0.65rem 1.25rem;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .google-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+        /* ── Divider ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            color: #334155;
+            font-size: 0.78rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* ── Security info ── */
+        .security-info {
+            background: rgba(0,153,255,0.05);
+            border: 1px solid rgba(0,153,255,0.12);
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+        .security-title {
+            font-size: 0.78rem;
+            color: #475569;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .security-title i { color: #0099ff; font-size: 0.72rem; }
+        .email-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            color: #60a5fa;
+            font-weight: 500;
+            padding: 0.2rem 0;
+        }
+        .email-row i { color: #10b981; font-size: 0.65rem; }
+
+        /* ── Continue button ── */
+        .btn-continue {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+            padding: 0.95rem 1.5rem;
+            background: linear-gradient(135deg, #0099ff 0%, #0066cc 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,153,255,0.25);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.2px;
+        }
+        .btn-continue::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-continue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,153,255,0.4);
+        }
+        .btn-continue:hover::before { opacity: 1; }
+        .btn-continue:active { transform: translateY(0); }
+        .btn-continue .btn-arrow {
+            transition: transform 0.3s;
+        }
+        .btn-continue:hover .btn-arrow { transform: translateX(4px); }
+
+        /* ── Back link ── */
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.25rem;
+            color: #475569;
+            font-size: 0.82rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: #94a3b8; }
+        .back-link i { margin-right: 4px; font-size: 0.75rem; }
+
+        /* ── Warning banner ── */
+        .warning-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.82rem;
+            color: #fbbf24;
+            line-height: 1.5;
+        }
+        .warning-banner i { margin-top: 2px; flex-shrink: 0; }
+
+        /* ── Footer ── */
+        .card-footer {
+            margin-top: 1.75rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+            font-size: 0.76rem;
+            color: #334155;
+        }
+        .card-footer a {
+            color: #475569;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-footer a:hover { color: #94a3b8; }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2.25rem 1.25rem 1.75rem;
+                margin: 1rem;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 1.45rem;
+            }
+            .subtitle {
+                font-size: 0.82rem;
+                margin-bottom: 1.5rem;
+            }
+            .provider-badge {
+                padding: 0.5rem 1rem;
+                font-size: 0.78rem;
+                margin-bottom: 1.5rem;
+            }
+            .warning-banner {
+                padding: 0.75rem 0.85rem;
+                font-size: 0.78rem;
+                margin-bottom: 1.25rem;
+            }
+            .security-info {
+                padding: 0.85rem 1rem;
+                margin-bottom: 1.25rem;
+            }
+            .security-title {
+                font-size: 0.74rem;
+            }
+            .email-row {
+                font-size: 0.78rem;
+            }
+            .btn-continue {
+                padding: 0.8rem 1.25rem;
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background blobs -->
+    <div class="blob blob-blue"></div>
+    <div class="blob blob-red"></div>
+    <div class="blob blob-purple"></div>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="login-card">
+        <!-- Logo -->
+        <div class="logo-wrap">
+            <img src="{% static 'img/logo.png' %}" alt="SmartBook">
+        </div>
+
+        <!-- Icon -->
+        <div class="icon-ring">
+            <div class="icon-ring-bg"></div>
+            <div class="icon-ring-inner">
+                <i class="fa-brands fa-google"></i>
+            </div>
+        </div>
+
+        {% if process == "connect" %}
+            <h1>Google Ulash</h1>
+            <p class="subtitle">Siz Google akkauntingizni SmartBook Admin panelga ulayapsiz.</p>
+        {% else %}
+            <h1>Admin Kirish</h1>
+            <p class="subtitle">
+                SmartBook Admin panelga kirish uchun<br>
+                Google akkauntingiz tasdiqlanadi.
+            </p>
+        {% endif %}
+
+        <!-- Provider badge -->
+        <div class="provider-badge">
+            <svg class="google-icon" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                <path fill="none" d="M0 0h48v48H0z"/>
+            </svg>
+            <span>Google OAuth 2.0 orqali xavfsiz kirish</span>
+        </div>
+
+        <!-- Warning: only allowed emails -->
+        <div class="warning-banner">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>
+                Faqat <b>ruxsat etilgan Gmail</b> akkauntlar kirishi mumkin.
+                Boshqa akkaunt bilan kirish urinishi <b>taqiqlangan</b>.
+            </span>
+        </div>
+
+        <!-- Allowed emails -->
+        <div class="security-info">
+            <div class="security-title">
+                <i class="fa-solid fa-lock"></i>
+                Ruxsat etilgan akkauntlar:
+            </div>
+            <div class="email-row">
+                <i class="fa-solid fa-circle-check"></i>
+                abdirahmon31@gmail.com
+            </div>
+            <div class="email-row" style="margin-top: 0.3rem;">
+                <i class="fa-solid fa-circle-check"></i>
+                xakimoverkin03@gmail.com
+            </div>
+        </div>
+
+        <!-- Continue form -->
+        <form method="post" id="google-form">
+            {% csrf_token %}
+            {{ redirect_field }}
+            <button type="submit" class="btn-continue" id="continue-btn">
+                <i class="fa-brands fa-google"></i>
+                <span>Google bilan davom etish</span>
+                <i class="fa-solid fa-arrow-right btn-arrow"></i>
+            </button>
+        </form>
+
+        <a href="/" class="back-link">
+            <i class="fa-solid fa-chevron-left"></i>
+            Asosiy saytga qaytish
+        </a>
+
+        <div class="card-footer">
+            SmartBook &copy; 2026 &mdash; Barcha huquqlar himoyalangan
+        </div>
+    </div>
+
+    <script>
+        // Generate floating particles
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (8 + Math.random() * 14) + 's';
+            p.style.animationDelay = (Math.random() * 12) + 's';
+            p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+            const colors = ['rgba(0,153,255,0.5)', 'rgba(139,92,246,0.4)', 'rgba(16,185,129,0.4)'];
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+            container.appendChild(p);
+        }
+
+        // Button loading state on submit
+        document.getElementById('google-form').addEventListener('submit', function() {
+            const btn = document.getElementById('continue-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Yo\'naltirilmoqda...</span>';
+            btn.style.opacity = '0.8';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

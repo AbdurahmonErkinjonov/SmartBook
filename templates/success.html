@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    SmartBook - Buyurtma Muvaffaqiyatli Qabul Qilindi
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 550px; margin: 4rem auto; text-align: center;">
+    <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.25); box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);">
+        <!-- Success Icon -->
+        <div style="background: rgba(16, 185, 129, 0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(16, 185, 129, 0.3);">
+            <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 3rem;"></i>
+        </div>
+
+        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem; color: #10b981;">
+            <span class="lang-uz">Buyurtmangiz qabul qilindi!</span>
+            <span class="lang-ru">Ваш заказ принят!</span>
+        </h2>
+        
+        <div style="background: var(--bg-dark); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-glass); margin-bottom: 2rem;">
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0.25rem;">
+                <span class="lang-uz">Buyurtma raqami:</span>
+                <span class="lang-ru">Номер заказа:</span>
+            </p>
+            <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary-blue); font-family: monospace; letter-spacing: 1px;">#{{ order_number }}</span>
+        </div>
+
+        <p class="lang-uz" style="color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6;">
+            Buyurtma tafsilotlari va tasdiqnomasi telegram botimiz orqali sizga yuborildi. Tez orada adminlarimiz siz bilan aloqaga chiqishadi.
+        </p>
+        <p class="lang-ru" style="color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6;">
+            Детали заказа и подтверждение были отправлены вам через наш телеграм-бот. В ближайшее время наши администраторы свяжутся с вами.
+        </p>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+            <a href="{% url 'products_view' %}" class="btn btn-primary" style="flex: 1; min-width: 150px;">
+                <i class="fa-solid fa-store"></i>
+                <span class="lang-uz">Katalogga qaytish</span>
+                <span class="lang-ru">В каталог</span>
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline" style="flex: 1; min-width: 150px;">
+                <i class="fa-solid fa-house"></i>
+                <span class="lang-uz">Bosh sahifa</span>
+                <span class="lang-ru">Главная</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
